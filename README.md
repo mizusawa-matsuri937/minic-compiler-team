@@ -1,6 +1,6 @@
 # mini-C 编译器生成器与编译器
 
-生成器使用 Thompson、子集法、DFA 最小化和规范 LR(1)；编译器保存 Token、AST、LLVM IR，再调用 clang 生成机器程序。
+编译原理期末项目，基于已有实现整理为四人协作版本。生成器使用 Thompson、子集法、DFA 最小化和规范 LR(1)；编译器保存 Token、AST、LLVM IR，再调用 clang 生成机器程序。
 
 ## 使用 Docker
 
@@ -40,13 +40,6 @@ docker compose run --rm -T compiler compile examples/demo.mc --stop-after ir
 
 源代码位于只读 `/workspace`，生成物写到 `/artifacts`。`compile` 使用 `generate` 生成的前端，`demo` 自动完成全流程。退出码 0 成功，1 源程序错误，2 用法/规则/路径错误，3 后端错误。默认 `docker compose run --rm -T compiler` 检查当前交付阶段。
 
-## 四人交替提交
-
-A 为创始人，负责初始化和结题；A/B/C/D 各有三轮功能整合，共 14 个阶段。顺序为 `00 A初始化 → A1 → B1 → C1 → D1 → A2 → B2 → C2 → D2 → A3 → B3 → C3 → D3 → 13 A结题`。
-
-[总操作指南](doc/team/README.md)、[A](doc/team/A.md)、[B](doc/team/B.md)、[C](doc/team/C.md)、[D](doc/team/D.md) 包含前置、文件、手工追踪、验证和问答。每个阶段包附 STAGE.md。完整前端在 B3 后可用，完整编译器在 C3 后可用，全量测试在 D3 验证。
-
-阶段包用于新的干净仓库；推荐用随总包提供的 Apply-Stage.ps1 预检并应用，它拒绝错序、本地不同修改、链接和目录冲突，保留 .git。不要先解压最终项目再叠加早期阶段包。
 
 ## 正式文档与验证
 
@@ -54,7 +47,7 @@ A 为创始人，负责初始化和结题；A/B/C/D 各有三轮功能整合，�
 - [本轮验证摘要](doc/verification.json)。
 - [来源与 AI 使用说明](SOURCE_BASELINE.md)。
 
-各人姓名/学号、小组编号和真实协作截图由团队补充。阶段包是基于现有实现的整合材料，提交使用本人实际身份和时间，不能把分包计划当成已发生的原创开发历史。
+
 
 ## 语言范围
 
