@@ -1,35 +1,33 @@
-# 11 C3：编译器驱动与 clang 后端集成
+# 12 D3：全量集成测试与程序设计文档
 
-负责人：C；必须先完成阶段 10。
+负责人：D（付林轩）；前置阶段：11 (C3)。
 
-## 本包文件
+## 本阶段文件
 
-- `minic/__main__.py`
-- `minic/backend.py`
-- `minic/diagnostics.py`
-- `minic/frontend.py`
-- `scripts/demo.sh`
-- `tests/test_backend.py`
-- `tests/test_irgen.py`
-- `tests/test_semantic.py`
-- `tests/test_minic_frontend.py`
-- `examples/demo.mc`
+- `tests/test_astviz.py`
+- `tests/test_generator_paths.py`
+- `tests/test_project.py`
+- `tests/test_review_ast.py`
+- `tests/test_review_cr.py`
+- `tests/test_review_generated.py`
+- `tests/test_review_paths.py`
+- `tests/test_review_portability.py`
+- `tests/test_standalone.py`
+- `doc/Program_Design.docx`
+- `doc/Program_Design.pdf`
+- `doc/verification.json`
+- `doc/evidence/tests.log`
+- `doc/evidence/demo.log`
 
-## 本人验证
+## 验证方式
 
-在目标仓库根目录执行：
+在仓库根目录执行：
 
-```powershell
-docker compose run --rm -T compiler stage 11
+```bash
+docker compose run --rm -T compiler stage 12
+# 或本机 Python：
+python3 -B scripts/stage_check.py 12
+python3 -B -m unittest discover -s tests -v
 ```
 
-预期末尾为 `STAGE 11: PASS`。Docker 镜像初次由 A 构建；依赖未变无需每包重建。
-
-本轮职责、接口、追踪样例和问答见 `doc/team/C.md`。
-
-## 提交建议
-
-先拉取上一位成员的提交，确认工作区干净；应用本包、理解并验证后再由 C 本人提交。
-建议说明：`C3: 编译器驱动与 clang 后端集成（基于既有实现整合）`。不自动设置 Git 身份、不自动提交。
-
-B3 后前端完整可用，C3 后编译器完整可用，D3 做全量测试；早期阶段只验证自己的能力。
+预期全部 77 项测试用例通过（0 failures / 0 errors / 0 skipped），末尾输出 `STAGE 12: PASS`。
