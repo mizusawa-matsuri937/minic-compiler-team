@@ -1,0 +1,149 @@
+Skip to content
+Navigation Menu
+Products
+Developers
+Businesses
+Resources
+Pricing
+Sign in
+Sign up
+revival-of-hope
+minic-compiler
+Repository navigation
+Code
+Issues
+Pull requests
+Actions
+Projects
+Security and quality
+Insights
+D3: 全量集成测试与程序设计文档
+- #9
+#9
+Merged
+revival-of-hope
+merged 5 commits into
+revival-of-hope:main
+from
+mizusawa-matsuri937:D3
++1,146
+-36
+Lines changed: 1146 additions & 36 deletions
+Conversation1
+ (1)
+Commits5
+ (5)
+Checks0
+ (0)
+Files changed16
+ (16)
+Merged
+D3: 全量集成测试与程序设计文档
+#9
+revival-of-hope
+merged 5 commits into
+revival-of-hope:main
+from
+mizusawa-matsuri937:D3
+Conversation
+mizusawa-matsuri937
+commented
+• 
+edited 
+Contributor
+目的
+
+完成阶段 12 D3：在 C3 完整编译链路合入主线的基础上，补充全量集成测试、边界安全回归测试、本机实测验证日志，并提交第四组（周禹佟、徐亦尘、刘夏、付林轩）的正式《程序设计文档》（Word 与 PDF 同步版本），完成全套课程核心功能与交付文档的闭环核对。
+
+变更说明
+1. 补充集成与独立性测试（4 个文件）
+tests/test_astviz.py：校验 AST 文本树、DOT 与离线自包含 HTML/SVG 产物（节点数量一致、HTML 特殊字符转义、无外部网络链接）。
+tests/test_generator_paths.py：校验词法/语法生成器两个入口（ccgen 与 ccgen.lexcli）在写入前对输入输出重名、符号链接、硬链接、路径别名与父目录冲突的预检保护。
+tests/test_standalone.py：校验生成的 lexer.py / parser.py 在隔离环境（python -I）下独立运行且字节级确定，并在存在词法错误时拒绝继续解析。
+tests/test_project.py：校验项目全部源码仅依赖 Python 标准库（无第三方依赖清单）、rules/minic.lex 与 rules/minic.grammar（37 条课程附录产生式）及 6 个运行样例完整存在，并端到端运行 scripts/demo.sh（输入 5，验证输出 15 / 120 / 1 且 AST 覆盖全部必选语句类型）。
+2. 补充边界条件与路径安全回归测试（5 个文件）
+tests/test_review_ast.py：覆盖深层嵌套表达式与控制流作用域检查、IR 生成、迭代 AST 渲染、字形测量重排脚本与 DFA 分组可见性。
+tests/test_review_cr.py：覆盖 UTF-8 文件首部单个 BOM 忽略、中间/重复 BOM 词法报错，以及 ast.html 视图切换按钮与确定性输出。
+tests/test_review_generated.py：覆盖同秒同大小 .pyc 缓存隔离、AST/Token 字段隔离、CR/CRLF/LF 换行兼容、控制字符转义与深层独立 JSON 序列化。
+tests/test_review_paths.py：覆盖源文件与输出目录重名保护、保留产物主名（.program 避让）、选项形式文件名、精确旧产物清理等边界情形。
+tests/test_review_portability.py：覆盖含空格 Python 解释器路径下 clang 失败场景的诊断与退出码行为。
+3. 提交《程序设计文档》与实测验证记录（5 个文件）
+doc/Program_Design.docx 与同步导出的 doc/Program_Design.pdf（12 页）：
+完整涵盖课程要求的项目任务分析、总体方案、Thompson/子集法/最小化词法生成、规范 LR(1) 语法生成、AST 可视化/语义检查/LLVM IR、驱动与路径保护、Docker 隔离、系统测试、第四组分工与协作记录及 GenAI 使用说明。
+已填入第四组成员信息与 GitHub 账号对应关系：
+A 周禹佟（2453727，revival-of-hope）— 组长；词法算法、词法生成与结题
+B 徐亦尘（2453745，Crayon327）— 文法、规范 LR(1)、语法生成与报告
+C 刘夏（2250679，Catherine-Liu2004）— 语义检查、LLVM IR、驱动与后端
+D 付林轩（2453726，mizusawa-matsuri937）— AST 可视化、容器、集成与文档
+第 9.1 节已登记公开仓库链接与 PR B1: 文法和 AST 构造动作读取 #1～C3: 编译器驱动、clang后端集成与完整编译链路实现 #8 协作记录，并预留最终合并后的 Contributors / Commit / PR 截图与答辩机器浏览器目视验收补充位。
+doc/verification.json、doc/evidence/tests.log、doc/evidence/demo.log：记录 2026-12-20 全量 77 项单元测试与 scripts/demo.sh 实测输出。
+4. 更新阶段说明与状态记录（2 个文件）
+更新 STAGE.md 为 12 D3：全量集成测试与程序设计文档。
+更新 .delivery/state.json 为 stage: 12、owner: "D"、code: "D3"。
+提交拆分
+
+本 PR 共包含 5 次提交（基于 C3 合并提交 5085609）：
+
+fac7752 D3: 补充 AST 可视化、独立分析器与生成器路径保护测试
+a81f346 D3: 补充深层 AST、BOM 处理与路径安全回归测试
+d23a491 D3: 添加全量测试验证记录与程序设计文档
+bfb95ec D3: 更新阶段说明与状态记录
+308e749 D3: 补充程序设计文档课程班级信息
+验证情况
+已完成（本机 macOS arm64 / Python 3.14.6 / Apple clang 21.0.0）
+全量单元测试：执行 python3 -B -m unittest discover -s tests -v 与默认 python3 -B scripts/stage_check.py：
+结果：Ran 77 tests in 22.728s — OK（0 failures / 0 errors / 0 skipped，STAGE 12: PASS）。
+全阶段回归：执行 python3 -B scripts/stage_check.py 0～13，全部返回 PASS（其中 stage 13 端到端编译并运行 examples/demo.mc，输入 5 输出 15 / 120 / 1）。
+端到端演示脚本：执行 printf '5\n' | bash scripts/demo.sh，生成前端 5 项产物（记号 27、NFA 177、DFA 48、最小 DFA 44、产生式 38、LR(1) 状态 264、已消解冲突 2）及 demo 全部 10 项产物，运行输出 15 / 120 / 1，退出码 0。
+文档核对：逐页检查 doc/Program_Design.pdf 全部 12 页排版、表格分页、目录页码与 DOCX 内容一致性，确认无错位或乱码。
+未执行项与后续待办
+本次验证在本机 Python/clang 环境完成，未在本机启动 Docker 守护进程重复运行 docker compose run --rm -T compiler test。
+合并本 PR 并完成 13 A close 结题后，需补充仓库最终 Contributors / Commit / PR 截图以及答辩机器浏览器打开 out/demo/ast.html 的实测记录到《程序设计文档》终稿并提交 Canvas。
+mizusawa-matsuri937 added 5 commits 
+D3: 补充 AST 可视化、独立分析器与生成器路径保护测试
+fac7752
+D3: 补充深层 AST、BOM 处理与路径安全回归测试
+a81f346
+D3: 添加全量测试验证记录与程序设计文档
+d23a491
+D3: 更新阶段说明与状态记录
+bfb95ec
+D3: 补充程序设计文档课程班级信息
+308e749
+revival-of-hope
+commented
+Owner
+
+完成了所有测试和应有的账号信息,等待收尾
+
+revival-of-hope merged commit 38d566b into revival-of-hope:main 
+Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment
+Reviewers
+No reviews
+Assignees
+No one assigned
+Labels
+None yet
+Projects
+None yet
+Milestone
+No milestone
+Development
+
+Successfully merging this pull request may close these issues.
+
+None yet
+
+2 participants
+Footer
+© 2026 GitHub, Inc.
+Footer navigation
+Terms
+Privacy
+Security
+Status
+Community
+Docs
+Contact
+Manage cookies
+Do not share my personal information

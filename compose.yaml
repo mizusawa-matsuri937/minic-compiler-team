@@ -24,3 +24,26 @@ services:
     init: true
     stdin_open: true
     command: [stage]
+  web:
+    build:
+      context: .
+      target: runtime
+    image: minic-course:1.0
+    user: "${MINIC_UID:-10001}:${MINIC_GID:-10001}"
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+        read_only: true
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:exec,mode=1777,size=536870912
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    pids_limit: 64
+    init: true
+    command: [web, --host, 0.0.0.0]

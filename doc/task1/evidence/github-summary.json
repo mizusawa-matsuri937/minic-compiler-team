@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-21",
+  "repository": "https://github.com/revival-of-hope/minic-compiler",
+  "method": "GitHub connector: fetch_file README, search_prs all, search_issues is:issue, fetch_pr_comments #9",
+  "pull_requests": [
+    {
+      "number": 1,
+      "title": "B1: 文法和 AST 构造动作读取",
+      "author": "Crayon327",
+      "merged_at": "2026-12-16T03:32:06Z"
+    },
+    {
+      "number": 2,
+      "title": "C1：变量作用域与语义检查",
+      "author": "Catherine-Liu2004",
+      "merged_at": "2026-12-17T07:11:45Z"
+    },
+    {
+      "number": 3,
+      "title": "D1: AST 文本、DOT 与 SVG 可视化",
+      "author": "mizusawa-matsuri937",
+      "merged_at": "2026-12-17T07:34:17Z"
+    },
+    {
+      "number": 4,
+      "title": "B2: FIRST、LR(1) 状态族和分析表",
+      "author": "Crayon327",
+      "merged_at": "2026-12-18T06:37:21Z"
+    },
+    {
+      "number": 5,
+      "title": "Feature/c2",
+      "author": "Catherine-Liu2004",
+      "merged_at": "2026-12-18T06:56:31Z"
+    },
+    {
+      "number": 6,
+      "title": "D2: 容器测试、编译和产物运行入口",
+      "author": "mizusawa-matsuri937",
+      "merged_at": "2026-12-18T07:04:25Z"
+    },
+    {
+      "number": 7,
+      "title": "B3: 语法分析器生成与构造报告",
+      "author": "Crayon327",
+      "merged_at": "2026-12-20T03:48:55Z"
+    },
+    {
+      "number": 8,
+      "title": "C3: 编译器驱动、clang后端集成与完整编译链路实现",
+      "author": "Catherine-Liu2004",
+      "merged_at": "2026-12-20T08:40:58Z"
+    },
+    {
+      "number": 9,
+      "title": "D3: 全量集成测试与程序设计文档",
+      "author": "mizusawa-matsuri937",
+      "merged_at": "2026-12-20T14:59:22Z"
+    }
+  ],
+  "issue_search_results": 0,
+  "review_comment": {
+    "url": "https://github.com/revival-of-hope/minic-compiler/pull/9#issuecomment-7888915254",
+    "author": "revival-of-hope",
+    "body": "完成了所有测试和应有的账号信息,等待收尾",
+    "created_at": "2026-12-20T14:59:17Z",
+    "kind": "issue comment; not a formal code review"
+  },
+  "limitations": [
+    "Only linked account access was checked; anonymous teacher access was not independently verified.",
+    "PR summaries and #9 comments do not establish that every PR received a substantive code review.",
+    "No screenshots were captured from GitHub in this turn; formal report screenshot requirements remain open."
+  ]
+}

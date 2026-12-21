@@ -1,0 +1,49 @@
+[
+  {
+    "stage": "B3",
+    "number": 7,
+    "url": "https://github.com/revival-of-hope/minic-compiler/pull/7",
+    "title": "B3: 语法分析器生成与构造报告 by Crayon327 · Pull Request #7 · revival-of-hope/minic-compiler",
+    "date": "2026-12-21T04:34:26.455Z",
+    "overview": "B3-overview.png",
+    "timeline": "B3-merge.png",
+    "confirmation": "阶段 B3彻底完成：生成了独立 parser 和完整前端产物,使 mini-C 前端生成器完整可用"
+  },
+  {
+    "stage": "C3",
+    "number": 8,
+    "url": "https://github.com/revival-of-hope/minic-compiler/pull/8",
+    "title": "C3: 编译器驱动、clang后端集成与完整编译链路实现 by Catherine-Liu2004 · Pull Request #8 · revival-of-hope/minic-compiler",
+    "date": "2026-12-21T04:34:30.944Z",
+    "overview": "C3-overview.png",
+    "timeline": "C3-merge.png",
+    "confirmation": "此次已经完成了基本的编译器,可以用于演示"
+  },
+  {
+    "stage": "D3",
+    "number": 9,
+    "url": "https://github.com/revival-of-hope/minic-compiler/pull/9",
+    "title": "D3: 全量集成测试与程序设计文档 by mizusawa-matsuri937 · Pull Request #9 · revival-of-hope/minic-compiler",
+    "date": "2026-12-21T04:34:35.558Z",
+    "overview": "D3-overview.png",
+    "timeline": "D3-merge.png",
+    "confirmation": "完成了所有测试和应有的账号信息,等待收尾"
+  },
+  {
+    "url": "https://github.com/revival-of-hope/minic-compiler/commits/main/",
+    "title": "Commits · revival-of-hope/minic-compiler · GitHub",
+    "date": "2026-12-21T04:34:39.738Z",
+    "image": "commits.png"
+  },
+  {
+    "url": "http://127.0.0.1:8080",
+    "date": "2026-12-21T04:34:43.268Z",
+    "images": [
+      "web-tokens.png",
+      "web-ast.png",
+      "web-ir.png",
+      "web-output.png",
+      "web-generator.png"
+    ]
+  }
+]

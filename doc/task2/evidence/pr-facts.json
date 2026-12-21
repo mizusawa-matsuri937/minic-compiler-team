@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-21",
+  "repository": "https://github.com/revival-of-hope/minic-compiler",
+  "prs": [
+    {
+      "number": 7,
+      "title": "B3: 语法分析器生成与构造报告",
+      "url": "https://github.com/revival-of-hope/minic-compiler/pull/7",
+      "author": "Crayon327",
+      "branch": "B3",
+      "head_sha": "f7057862f37f50fbea6eb2bfbe71b01cfc614cfe",
+      "merged": true,
+      "merged_at": "2026-12-20T03:48:55Z",
+      "merge_commit_sha": "7cae72d872581e5c79faa15acab92ad3cdf0daac",
+      "commits": 1,
+      "changed_files": 10,
+      "additions": 683,
+      "deletions": 15,
+      "events": [
+        {
+          "url": "https://github.com/revival-of-hope/minic-compiler/pull/7#issuecomment-7879987642",
+          "author": "revival-of-hope",
+          "body": "阶段 B3彻底完成：生成了独立 parser 和完整前端产物,使 mini-C 前端生成器完整可用",
+          "review": null,
+          "created_at": "2026-12-20T03:48:35Z"
+        },
+        {
+          "url": "https://github.com/revival-of-hope/minic-compiler/pull/7#pullrequestreview-6428103832",
+          "author": "revival-of-hope",
+          "body": "",
+          "review": "APPROVED",
+          "created_at": "2026-12-20T03:48:45Z"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "C3: 编译器驱动、clang后端集成与完整编译链路实现",
+      "url": "https://github.com/revival-of-hope/minic-compiler/pull/8",
+      "author": "Catherine-Liu2004",
+      "branch": "feature/c3",
+      "head_sha": "4c9340c031ddf55e6c25654fe59ce634871fb5fd",
+      "merged": true,
+      "merged_at": "2026-12-20T08:40:58Z",
+      "merge_commit_sha": "5085609dc55af501cae6d9de2d5a0e06dea13a63",
+      "commits": 13,
+      "changed_files": 12,
+      "additions": 605,
+      "deletions": 20,
+      "events": [
+        {
+          "url": "https://github.com/revival-of-hope/minic-compiler/pull/8#issuecomment-7883532829",
+          "author": "revival-of-hope",
+          "body": "此次已经完成了基本的编译器,可以用于演示",
+          "review": null,
+          "created_at": "2026-12-20T08:40:52Z"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "D3: 全量集成测试与程序设计文档",
+      "url": "https://github.com/revival-of-hope/minic-compiler/pull/9",
+      "author": "mizusawa-matsuri937",
+      "branch": "D3",
+      "head_sha": "308e74955b77643176e0d372c56e9eccdfeba403",
+      "merged": true,
+      "merged_at": "2026-12-20T14:59:22Z",
+      "merge_commit_sha": "38d566b64658af25addf3ac646e05b102a7b9429",
+      "commits": 5,
+      "changed_files": 16,
+      "additions": 1146,
+      "deletions": 36,
+      "events": [
+        {
+          "url": "https://github.com/revival-of-hope/minic-compiler/pull/9#issuecomment-7888915254",
+          "author": "revival-of-hope",
+          "body": "完成了所有测试和应有的账号信息,等待收尾",
+          "review": null,
+          "created_at": "2026-12-20T14:59:17Z"
+        }
+      ]
+    }
+  ]
+}

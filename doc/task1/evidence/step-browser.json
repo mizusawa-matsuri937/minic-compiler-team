@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-21T04:07:29.921Z",
+  "browser": "159.0.8154.108",
+  "backend": true,
+  "checks": [
+    "AC02/AC11: first click only produces Token; current/running/check icons; no automatic next request; partial ZIP",
+    "AC02/AC11: second click AST, third click IR; earlier artifacts retained; no backend or execution before fourth click",
+    "AC04/AC11: fourth click executes; all four icons complete; demo O0/O2 stdout 15,120,1",
+    "AC05/AC11: errors stop at lexical/syntax/IR stage; edit resets flow; in-flight old response discarded",
+    "AC03/AC10/AC12: two pages, no guide, one generator panel, rules switch, generate/report/two downloads work",
+    "AC01: desktop/mobile, tree fits width and height, keyboard stage tabs and source indent",
+    "No browser errors or external assets"
+  ]
+}

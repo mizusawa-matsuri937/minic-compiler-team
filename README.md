@@ -2,6 +2,20 @@
 
 编译原理期末项目，基于已有实现整理为四人协作版本。生成器使用 Thompson、子集法、DFA 最小化和规范 LR(1)；编译器保存 Token、AST、LLVM IR，再调用 clang 生成机器程序。
 
+## 网页演示
+
+启动 Docker 的 Linux 引擎，在仓库根目录执行：
+
+```powershell
+docker compose up -d --build web
+```
+
+打开 [http://127.0.0.1:8080](http://127.0.0.1:8080)。点击「运行词法分析」，先看 Token，再点击继续，依次生成 AST、LLVM IR，最后编译运行。每次点击只执行一个阶段，流程图标随进度更新，已完成阶段可以回看，当前产物可以导出 ZIP。切换「分析器生成」可查看规则、生成分析器、下载 lexer.py / parser.py 或打开报告。
+
+推荐先选「表达式」逐步查看产物，再选「完整演示」，输入 `5`，连续点击四次完成词法、语法、IR、编译运行，输出为 `15`、`120`、`1`。修改源码、输入或优化级别后从词法阶段重新开始。停止网页：`docker compose stop web`。有 Python 的环境也可运行 `python -B -m minic.web`；运行机器程序还需 clang 与链接环境。
+
+详细说明见 [网页运行与复核](doc/task1/runbook.md)，界面见 [演示截图](doc/task1/evidence/step-ast.png)。
+
 ## 使用 Docker
 
 宿主只需 Docker Desktop / Linux Docker Engine，无需宿主 Python、clang、pip 或 Graphviz。先启动 Docker 的 Linux 引擎，在仓库根目录执行：
@@ -12,7 +26,7 @@ docker compose run --rm -T compiler test
 '5' | docker compose run --rm -T compiler demo
 ```
 
-最后三行是 `15`、`120`、`1`。第一次构建需要联网；后续运行禁用容器网络。镜像包含 Python 3.13.7 和 clang-16，使用非 root 用户，源码只读挂载，产物保存到宿主 `out/`。普通源码变化不用重建镜像。
+最后三行是 `15`、`120`、`1`。第一次构建需要联网；命令行 compiler 容器禁用网络，web 服务向宿主回环地址发布端口。镜像包含 Python 3.13.7 和 clang-16，使用非 root 用户，源码只读挂载；命令行产物保存到宿主 `out/`，网页产物通过「导出结果」保存。普通源码变化不用重建镜像，Python 服务代码变化需重启 web。
 
 Linux 宿主先创建输出目录并映射当前用户：
 
@@ -44,7 +58,8 @@ docker compose run --rm -T compiler compile examples/demo.mc --stop-after ir
 ## 正式文档与验证
 
 - [程序设计文档 Word](doc/Program_Design.docx) 和 [PDF](doc/Program_Design.pdf)。
-- [本轮验证摘要](doc/verification.json)。
+- [历史验证摘要（2026-12-20）](doc/verification.json)；[本轮网页与完整回归记录](doc/task1/checklist.md)。
+- [期末要求复核与待补材料](doc/task1/requirements-review.md)。
 - [来源与 AI 使用说明](SOURCE_BASELINE.md)。
 
 

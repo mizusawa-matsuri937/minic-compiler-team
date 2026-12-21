@@ -1,0 +1,187 @@
+Skip to content
+Navigation Menu
+Products
+Developers
+Businesses
+Resources
+Pricing
+Sign in
+Sign up
+revival-of-hope
+minic-compiler
+Repository navigation
+Code
+Issues
+Pull requests
+Actions
+Projects
+Security and quality
+Insights
+C3: 编译器驱动、clang后端集成与完整编译链路实现
+- #8
+#8
+Merged
+revival-of-hope
+merged 13 commits into
+revival-of-hope:main
+from
+Catherine-Liu2004:feature/c3
++605
+-20
+Lines changed: 605 additions & 20 deletions
+Conversation1
+ (1)
+Commits13
+ (13)
+Checks0
+ (0)
+Files changed12
+ (12)
+Merged
+C3: 编译器驱动、clang后端集成与完整编译链路实现
+#8
+revival-of-hope
+merged 13 commits into
+revival-of-hope:main
+from
+Catherine-Liu2004:feature/c3
+Conversation
+Catherine-Liu2004
+commented
+Contributor
+1. 任务概述
+
+本次提交对应项目阶段 11（C3），基于项目提供的既有实现完成 mini-C 编译器驱动、前端接口、错误诊断及 clang 后端的整合，并补充演示程序与相关测试代码。
+
+在 A3、B3 已完成独立词法分析器、语法分析器及完整生成器，以及 C1、C2 已完成语义分析和 LLVM IR 生成的基础上，本阶段进一步实现各编译模块之间的衔接，形成从 mini-C 源程序到可执行程序的完整编译链路。
+
+2. 主要实现内容
+2.1 编译器驱动与流程调度
+
+建立统一的编译器命令行入口。
+
+串联词法分析、语法分析、语义检查、中间代码生成和后端编译模块。
+
+支持输出 Token、AST、LLVM IR 等阶段性编译产物。
+
+支持 --stop-after tokens/ast/ir 参数，便于观察各编译阶段的结果。
+
+实现输入输出路径检查及编译异常时的流程终止机制。
+
+2.2 编译器前端集成
+
+对接前序阶段生成的词法分析器与语法分析器。
+
+实现生成式前端模块的加载与调用。
+
+建立前端分析结果与语义分析、IR 生成模块之间的接口。
+
+避免过期 Python 字节码对前端模块加载造成影响。
+
+2.3 clang 后端集成
+
+实现 LLVM IR 与 clang 后端工具链的衔接。
+
+支持生成优化后的 LLVM IR、汇编代码及可执行程序。
+
+支持通过 --run 参数运行编译生成的程序。
+
+处理 clang 缺失、后端编译失败等异常情况。
+
+在后端失败时保留已生成的前端分析结果及中间代码产物。
+
+2.4 错误诊断与异常处理
+
+统一编译过程中的错误诊断机制，并通过不同退出码区分执行结果：
+
+退出码 | 含义 -- | -- 0 | 编译成功 1 | 源程序错误 2 | 用法、规则或路径错误 3 | 后端编译错误
+2.5 演示程序与测试
+
+添加 mini-C 综合演示程序，展示变量声明、算术表达式、条件判断、循环及输入输出等功能。
+
+添加自动化编译与运行演示脚本。
+
+补充语义分析、LLVM IR 生成、前端集成及后端编译测试。
+
+为后续 D3 阶段的全量集成测试提供基础。
+
+Catherine-Liu2004 added 13 commits 
+C3: 集成编译器驱动与完整编译流程 …
+Verified
+4c6952a
+C3: 集成clang后端与目标代码生成
+Verified
+345a060
+C3: 完善编译错误诊断与信息输出
+Verified
+64928ef
+C3: 实现编译器前端加载与接口集成 …
+Verified
+d5f83c3
+C1
+Verified
+2802d40
+C3: 添加mini-C综合编译演示程序
+Verified
+b51ff87
+C3: 添加自动化编译与运行演示脚本 …
+Verified
+3284443
+C3: 添加编译器后端及异常处理测试
+Verified
+ecb0222
+C3: 补充LLVM IR中间代码生成测试
+Verified
+3fc39b9
+C3: 添加mini-C编译器前端集成测试
+Verified
+293ff34
+C3: 补充语义分析与作用域检查测试
+Verified
+7fb7290
+C3
+Verified
+9e9ff33
+C3: 更新编译器驱动与后端集成阶段说明
+Verified
+4c9340c
+revival-of-hope
+commented
+Owner
+
+此次已经完成了基本的编译器,可以用于演示
+
+revival-of-hope merged commit 5085609 into revival-of-hope:main 
+ mizusawa-matsuri937 mentioned this pull request 
+D3: 全量集成测试与程序设计文档 #9
+ Merged
+Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment
+Reviewers
+No reviews
+Assignees
+No one assigned
+Labels
+None yet
+Projects
+None yet
+Milestone
+No milestone
+Development
+
+Successfully merging this pull request may close these issues.
+
+None yet
+
+2 participants
+Footer
+© 2026 GitHub, Inc.
+Footer navigation
+Terms
+Privacy
+Security
+Status
+Community
+Docs
+Contact
+Manage cookies
+Do not share my personal information

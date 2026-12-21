@@ -1,0 +1,19 @@
+/artifacts/frontend/lexer.py
+/artifacts/frontend/parser.py
+/artifacts/frontend/lexer_tables.json
+/artifacts/frontend/parser_tables.json
+/artifacts/frontend/report.html
+记号 27；NFA 177；DFA 48；最小 DFA 44；产生式 38；LR(1) 状态 264；已消解冲突 2
+/artifacts/demo/ast.dot
+/artifacts/demo/ast.html
+/artifacts/demo/ast.json
+/artifacts/demo/ast.txt
+/artifacts/demo/demo
+/artifacts/demo/demo.ll
+/artifacts/demo/demo.opt.ll
+/artifacts/demo/demo.s
+/artifacts/demo/tokens.json
+/artifacts/demo/tokens.txt
+15
+120
+1

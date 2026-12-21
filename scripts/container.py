@@ -14,9 +14,11 @@ def execute(*arguments):
 
 def main():
     parser = argparse.ArgumentParser(description='mini-C Docker runner')
-    parser.add_argument('command', choices=('demo', 'test', 'generate', 'compile', 'stage'))
+    parser.add_argument('command', choices=('demo', 'test', 'generate', 'compile', 'stage', 'web'))
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if args.command == 'web':
+        return execute(sys.executable, '-B', '-m', 'minic.web', *args.arguments)
     products = Path(os.environ.get('MINIC_ARTIFACTS', '/artifacts'))
     if args.command == 'test':
         return execute(sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v', *args.arguments)

@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-21T03:51:09.612Z",
+  "browser": "159.0.8154.108",
+  "backend": true,
+  "checks": [
+    "AC01/AC02: desktop, real AST and syntax editor",
+    "AC02: exported ZIP contains submitted source, AST, tokens and matching IR",
+    "AC05: L/P/S diagnostics, cleared previous results, stale result and concurrent edit",
+    "AC04: demo O0/O2 stdout 15,120,1",
+    "AC03: regeneration, rules, state counts, report opens with ACTION table",
+    "AC10: conversational copy, removed defensive panel and self-assertive labels",
+    "AC01: 390px mobile, no page overflow, tab keyboard navigation and editor indentation",
+    "No browser errors or external asset requests"
+  ]
+}

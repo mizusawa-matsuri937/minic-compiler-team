@@ -1,0 +1,86 @@
+[
+  {
+    "number": 1,
+    "file": "flow.png",
+    "title": "词法与语法完成后，下一阶段等待生成IR",
+    "width": 6.7
+  },
+  {
+    "number": 2,
+    "file": "result-tokens.png",
+    "title": "第一次点击后的Token表",
+    "width": 5.553921568627451
+  },
+  {
+    "number": 3,
+    "file": "result-ast.png",
+    "title": "第二次点击后的表达式AST",
+    "width": 5.269037656903766
+  },
+  {
+    "number": 4,
+    "file": "result-ir.png",
+    "title": "第三次点击生成的LLVM IR",
+    "width": 5.452941176470588
+  },
+  {
+    "number": 5,
+    "file": "result-output.png",
+    "title": "完整演示输入5后的执行结果",
+    "width": 5.7558823529411764
+  },
+  {
+    "number": 6,
+    "file": "web-generator.png",
+    "title": "简化后的分析器生成界面",
+    "width": 6.7
+  },
+  {
+    "number": 7,
+    "file": "team-directory.png",
+    "title": "team目录中的协作顺序与四人分工文档",
+    "width": 1.8
+  },
+  {
+    "number": 8,
+    "file": "commits.png",
+    "title": "main分支的D3、C3提交与合并历史",
+    "width": 6.7
+  },
+  {
+    "number": 9,
+    "file": "B3-overview.png",
+    "title": "B3 PR #7的目标、分支与生成器交付",
+    "width": 6.689454545454545
+  },
+  {
+    "number": 10,
+    "file": "B3-merge.png",
+    "title": "B3的完成确认、正式批准与合并",
+    "width": 6.7
+  },
+  {
+    "number": 11,
+    "file": "C3-overview.png",
+    "title": "C3 PR #8的完整编译链交付",
+    "width": 6.689454545454545
+  },
+  {
+    "number": 12,
+    "file": "C3-merge.png",
+    "title": "C3的阶段确认与合并",
+    "width": 6.7
+  },
+  {
+    "number": 13,
+    "file": "D3-overview.png",
+    "title": "D3 PR #9的集成测试与文档交付",
+    "width": 6.689454545454545
+  },
+  {
+    "number": 14,
+    "file": "D3-merge.png",
+    "title": "D3的收尾确认与合并",
+    "width": 6.7
+  }
+]

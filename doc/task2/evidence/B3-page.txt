@@ -1,0 +1,151 @@
+Skip to content
+Navigation Menu
+Products
+Developers
+Businesses
+Resources
+Pricing
+Sign in
+Sign up
+revival-of-hope
+minic-compiler
+Repository navigation
+Code
+Issues
+Pull requests
+Actions
+Projects
+Security and quality
+Insights
+B3: 语法分析器生成与构造报告
+- #7
+#7
+Merged
+revival-of-hope
+merged 1 commit into
+revival-of-hope:main
+from
+Crayon327:B3
++683
+-15
+Lines changed: 683 additions & 15 deletions
+Conversation1
+ (1)
+Commits1
+ (1)
+Checks0
+ (0)
+Files changed10
+ (10)
+Merged
+B3: 语法分析器生成与构造报告
+#7
+revival-of-hope
+merged 1 commit into
+revival-of-hope:main
+from
+Crayon327:B3
+Conversation
+Crayon327
+commented
+Contributor
+目的
+
+完成阶段 B3：基于 FIRST 集与规范 LR(1) 分析表，生成独立 parser 和完整前端产物，并输出自包含的分析器构造报告，使 mini-C 前端生成器完整可用。
+
+变更
+新增 ccgen/__main__.py：
+实现 python -m ccgen --lex ... --grammar ... --out ... 生成入口。
+生成 lexer.py、parser.py、lexer_tables.json、parser_tables.json 和 report.html 五个产物。
+写入前统一校验输入输出路径和目录冲突，规则或配置失败时不写入产物。
+新增 ccgen/report.py：
+生成单文件、自包含的 HTML 构造报告。
+包含记号与正规式、状态数、最小 DFA 转换表、编号产生式、FIRST 集、LR(1) 项目集数量、ACTION 表、GOTO 表、冲突与消解九部分。
+新增 ccgen/templates/parser_template.py：
+实现只使用标准库、且不依赖 ccgen 或 minic 的独立 LR parser。
+使用状态栈、值栈和位置栈完成移进、归约、接受流程，并执行声明式 AST 构造动作。
+语法错误报告实际记号、期望集合及位置；不执行 Python 动作代码。
+新增 rules/minic.grammar：
+提供 mini-C 语法规则、%prefer shift else 冲突声明和声明式 AST 构造动作。
+原始规则 37 条，加入增广产生式后共 38 条。
+新增测试：
+tests/test_parsegen.py：验证语言无关生成、mini-C 产生式/FIRST/冲突，以及 nullable 起始符。
+tests/test_ccgen_cli.py：验证五个产物的确定性、独立源码依赖、非法规则报错及冲突处理。
+tests/test_report.py：验证报告章节完整性和与表文件的一致性。
+新增 tests/support.py 共享测试辅助。
+更新 STAGE.md：阶段说明从 05 A2 更新为 10 B3。
+更新 .delivery/state.json：记录 stage: 10、owner: B、code: B3。
+验证
+Docker Compose
+
+依次运行阶段 1 到阶段 10 的 Docker Compose 检查：
+
+foreach ($stage in 1..10) {
+    docker compose run --rm -T compiler stage $stage
+}
+
+结果：
+
+STAGE 01: PASS
+STAGE 02: PASS
+STAGE 03: PASS
+STAGE 04: PASS
+STAGE 05: PASS
+STAGE 06: PASS
+STAGE 07: PASS
+STAGE 08: PASS
+STAGE 09: PASS
+STAGE 10: PASS
+
+
+阶段 10 生成统计：
+
+记号 27；NFA 177；DFA 48；最小 DFA 44；产生式 38；LR(1) 状态 264；已消解冲突 2
+
+宿主 Python
+设置 PYTHONUTF8=1 后，python scripts/stage_check.py 1 到 python scripts/stage_check.py 10 全部通过。
+python -m unittest discover -s tests -v 共 14 个测试通过，其中 B3 新增测试包括：
+test_parsegen.py：3 个测试
+test_ccgen_cli.py：5 个测试
+test_report.py：1 个测试
+B3: 语法分析器生成与构造报告
+f705786
+revival-of-hope
+commented
+Owner
+
+阶段 B3彻底完成：生成了独立 parser 和完整前端产物,使 mini-C 前端生成器完整可用
+
+revival-of-hope approved these changes 
+View reviewed changes
+revival-of-hope merged commit 7cae72d into revival-of-hope:main 
+Sign up for free to join this conversation on GitHub. Already have an account? Sign in to comment
+Reviewers
+revival-of-hope
+Assignees
+No one assigned
+Labels
+None yet
+Projects
+None yet
+Milestone
+No milestone
+Development
+
+Successfully merging this pull request may close these issues.
+
+None yet
+
+2 participants
+Footer
+© 2026 GitHub, Inc.
+Footer navigation
+Terms
+Privacy
+Security
+Status
+Community
+Docs
+Contact
+Manage cookies
+Do not share my personal information

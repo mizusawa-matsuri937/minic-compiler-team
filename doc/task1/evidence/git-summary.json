@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-21",
+  "head": "f108c92022ab0ae7cb5befbdd1dc79696759a407",
+  "branch": "main",
+  "scope": "HEAD reachable history; merge commits excluded from author and line statistics",
+  "authors": {
+    "revival-of-hope": {
+      "commits": 8,
+      "additions": 1369,
+      "deletions": 113,
+      "binary_changes": 0,
+      "first": "2026-12-10T13:50:33+08:00",
+      "last": "2026-12-20T23:52:05+08:00"
+    },
+    "mizusawa-matsuri937": {
+      "commits": 11,
+      "additions": 1427,
+      "deletions": 78,
+      "binary_changes": 4,
+      "first": "2026-12-17T15:15:25+08:00",
+      "last": "2026-12-20T19:58:26+08:00"
+    },
+    "Raven": {
+      "commits": 22,
+      "additions": 852,
+      "deletions": 84,
+      "binary_changes": 0,
+      "first": "2026-12-17T14:40:12+08:00",
+      "last": "2026-12-20T16:35:04+08:00"
+    },
+    "Crayon": {
+      "commits": 3,
+      "additions": 925,
+      "deletions": 44,
+      "binary_changes": 0,
+      "first": "2026-12-16T10:59:08+08:00",
+      "last": "2026-12-18T17:01:23+08:00"
+    }
+  }
+}

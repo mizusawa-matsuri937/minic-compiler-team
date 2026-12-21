@@ -1,0 +1,209 @@
+{
+  "pages": 21,
+  "date": "2026-12-21T12:38:04+08:00",
+  "toc_text": "1\t需求分析\t3\r2\t总体方案与模块接口\t3\r3\t词法分析器生成\t4\r4\t规范LR(1)语法分析器生成\t5\r5\t语义检查与LLVM IR\t5\r6\t编译器驱动与运行环境\t6\r7\t网页逐步运行与演示结果\t7\r8\t系统测试与结果分析\t13\r9\t团队协作与过程管理\t14\r10\t参考资料与文件索引\t20\r11\tGenAI使用情况\t21\r",
+  "headings": [
+    {
+      "page": 3,
+      "level": 1,
+      "number": "1",
+      "text": "需求分析"
+    },
+    {
+      "page": 3,
+      "level": 1,
+      "number": "2",
+      "text": "总体方案与模块接口"
+    },
+    {
+      "page": 4,
+      "level": 1,
+      "number": "3",
+      "text": "词法分析器生成"
+    },
+    {
+      "page": 4,
+      "level": 2,
+      "number": "3.1",
+      "text": "正规式解析与Thompson构造"
+    },
+    {
+      "page": 4,
+      "level": 2,
+      "number": "3.2",
+      "text": "子集法与DFA最小化"
+    },
+    {
+      "page": 4,
+      "level": 2,
+      "number": "3.3",
+      "text": "最长匹配、属性与位置"
+    },
+    {
+      "page": 5,
+      "level": 1,
+      "number": "4",
+      "text": "规范LR(1)语法分析器生成"
+    },
+    {
+      "page": 5,
+      "level": 2,
+      "number": "4.1",
+      "text": "文法与AST构造动作"
+    },
+    {
+      "page": 5,
+      "level": 2,
+      "number": "4.2",
+      "text": "FIRST、闭包和状态族"
+    },
+    {
+      "page": 5,
+      "level": 2,
+      "number": "4.3",
+      "text": "分析表、冲突与运行时"
+    },
+    {
+      "page": 5,
+      "level": 1,
+      "number": "5",
+      "text": "语义检查与LLVM IR"
+    },
+    {
+      "page": 5,
+      "level": 2,
+      "number": "5.1",
+      "text": "AST与作用域"
+    },
+    {
+      "page": 6,
+      "level": 2,
+      "number": "5.2",
+      "text": "表达式与变量"
+    },
+    {
+      "page": 6,
+      "level": 2,
+      "number": "5.3",
+      "text": "分支、循环与输入输出"
+    },
+    {
+      "page": 6,
+      "level": 1,
+      "number": "6",
+      "text": "编译器驱动与运行环境"
+    },
+    {
+      "page": 6,
+      "level": 2,
+      "number": "6.1",
+      "text": "驱动和后端"
+    },
+    {
+      "page": 7,
+      "level": 2,
+      "number": "6.2",
+      "text": "Docker与使用入口"
+    },
+    {
+      "page": 7,
+      "level": 1,
+      "number": "7",
+      "text": "网页逐步运行与演示结果"
+    },
+    {
+      "page": 7,
+      "level": 2,
+      "number": "7.1",
+      "text": "四阶段会话"
+    },
+    {
+      "page": 8,
+      "level": 2,
+      "number": "7.2",
+      "text": "Token与语法树"
+    },
+    {
+      "page": 10,
+      "level": 2,
+      "number": "7.3",
+      "text": "IR与机器程序执行"
+    },
+    {
+      "page": 12,
+      "level": 2,
+      "number": "7.4",
+      "text": "分析器生成"
+    },
+    {
+      "page": 13,
+      "level": 1,
+      "number": "8",
+      "text": "系统测试与结果分析"
+    },
+    {
+      "page": 13,
+      "level": 2,
+      "number": "8.1",
+      "text": "验证环境与结果"
+    },
+    {
+      "page": 14,
+      "level": 2,
+      "number": "8.2",
+      "text": "案例与判据"
+    },
+    {
+      "page": 14,
+      "level": 1,
+      "number": "9",
+      "text": "团队协作与过程管理"
+    },
+    {
+      "page": 14,
+      "level": 2,
+      "number": "9.1",
+      "text": "协作顺序与职责文档"
+    },
+    {
+      "page": 15,
+      "level": 2,
+      "number": "9.2",
+      "text": "Commit记录与贡献分布"
+    },
+    {
+      "page": 17,
+      "level": 2,
+      "number": "9.3",
+      "text": "B3：完整前端与构造报告"
+    },
+    {
+      "page": 18,
+      "level": 2,
+      "number": "9.4",
+      "text": "C3：驱动、后端与完整编译链"
+    },
+    {
+      "page": 19,
+      "level": 2,
+      "number": "9.5",
+      "text": "D3：集成测试与程序设计文档"
+    },
+    {
+      "page": 20,
+      "level": 1,
+      "number": "10",
+      "text": "参考资料与文件索引"
+    },
+    {
+      "page": 21,
+      "level": 1,
+      "number": "11",
+      "text": "GenAI使用情况"
+    }
+  ],
+  "renderer": "Microsoft Word 16.0, COM ExportAsFixedFormat",
+  "tables": 12,
+  "toc_count": 1,
+  "inline_images": 14
+}
