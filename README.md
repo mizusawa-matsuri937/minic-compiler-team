@@ -59,7 +59,7 @@ docker compose run --rm -T compiler compile examples/demo.mc --stop-after ir
 
 - [程序设计文档（Word）](doc/Program_Design.docx)（历史旧版 PDF 已归档至 `doc/task2/source/Program_Design-20261220.pdf`）。
 - [答辩演示文稿（PPT）](doc/minic-compiler-答辩PPT.pptx)（16 页，三人主体汇报 + 一人四步实机演示）。
-- [历史验证摘要（2026-12-20）](doc/verification.json)；[本轮网页与完整回归记录](doc/task1/checklist.md)。
+- [网页与 91 项完整回归记录](doc/task1/checklist.md)；[报告验收记录](doc/task2/checklist.md)。
 - [期末要求复核与待补材料](doc/task1/requirements-review.md)。
 - [来源与 AI 使用说明](SOURCE_BASELINE.md)。
 
