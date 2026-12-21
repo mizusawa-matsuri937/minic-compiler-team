@@ -2,85 +2,91 @@
   {
     "number": 1,
     "file": "flow.png",
-    "title": "词法与语法完成后，下一阶段等待生成IR",
-    "width": 6.7
+    "title": "网页实验台四阶段流程条：词法与语法完成后等待生成中间代码",
+    "width": 6.53
   },
   {
     "number": 2,
     "file": "result-tokens.png",
-    "title": "第一次点击后的Token表",
-    "width": 5.553921568627451
+    "title": "第 1 次点击后的词法分析结果（Token 内部表达表）",
+    "width": 4.746
   },
   {
     "number": 3,
     "file": "result-ast.png",
-    "title": "第二次点击后的表达式AST",
-    "width": 5.269037656903766
+    "title": "第 2 次点击后的可视化抽象语法树（先乘后加）",
+    "width": 4.839
   },
   {
     "number": 4,
     "file": "result-ir.png",
-    "title": "第三次点击生成的LLVM IR",
-    "width": 5.452941176470588
+    "title": "第 3 次点击生成的原始 LLVM IR",
+    "width": 4.746
   },
   {
     "number": 5,
     "file": "result-output.png",
-    "title": "完整演示输入5后的执行结果",
-    "width": 5.7558823529411764
+    "title": "完整演示程序 demo.mc 输入 5 后的原生程序执行结果",
+    "width": 5.453
   },
   {
     "number": 6,
     "file": "web-generator.png",
-    "title": "简化后的分析器生成界面",
-    "width": 6.7
+    "title": "分析器生成页面：查看规则、触发生成、打开报告与下载独立分析器",
+    "width": 6.405
   },
   {
     "number": 7,
     "file": "team-directory.png",
-    "title": "team目录中的协作顺序与四人分工文档",
-    "width": 1.8
+    "title": "仓库 doc/team/ 目录中的协作顺序表与四人分工文档",
+    "width": 2.0
   },
   {
     "number": 8,
-    "file": "commits.png",
-    "title": "main分支的D3、C3提交与合并历史",
-    "width": 6.7
+    "file": "contributors.png",
+    "title": "GitHub 仓库 Contributors 贡献者统计与活跃度图表",
+    "width": 5.067
   },
   {
     "number": 9,
-    "file": "B3-overview.png",
-    "title": "B3 PR #7的目标、分支与生成器交付",
-    "width": 6.689454545454545
+    "file": "commits.png",
+    "title": "main 分支 Commit 提交与合并历史截图",
+    "width": 5.909
   },
   {
     "number": 10,
-    "file": "B3-merge.png",
-    "title": "B3的完成确认、正式批准与合并",
-    "width": 6.7
+    "file": "B3-overview.png",
+    "title": "B3 PR #7 概览：分支、改动统计与完整前端生成器交付说明",
+    "width": 6.506
   },
   {
     "number": 11,
-    "file": "C3-overview.png",
-    "title": "C3 PR #8的完整编译链交付",
-    "width": 6.689454545454545
+    "file": "B3-merge.png",
+    "title": "B3 PR #7 审核与合并记录：组长确认、Approved 批准与合并提交 7cae72d",
+    "width": 6.53
   },
   {
     "number": 12,
-    "file": "C3-merge.png",
-    "title": "C3的阶段确认与合并",
-    "width": 6.7
+    "file": "C3-overview.png",
+    "title": "C3 PR #8 概览：13 条提交接通从源码到可执行程序的完整编译链",
+    "width": 6.506
   },
   {
     "number": 13,
-    "file": "D3-overview.png",
-    "title": "D3 PR #9的集成测试与文档交付",
-    "width": 6.689454545454545
+    "file": "C3-merge.png",
+    "title": "C3 PR #8 确认与合并记录：合并提交 5085609",
+    "width": 6.53
   },
   {
     "number": 14,
+    "file": "D3-overview.png",
+    "title": "D3 PR #9 概览：全量集成测试、回归用例与文档交付",
+    "width": 6.506
+  },
+  {
+    "number": 15,
     "file": "D3-merge.png",
-    "title": "D3的收尾确认与合并",
-    "width": 6.7
+    "title": "D3 PR #9 确认与合并记录：合并提交 38d566b",
+    "width": 6.53
   }
 ]

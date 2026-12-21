@@ -1,8 +1,6 @@
 # 任务
 
-- [ ] T2-00 读取材料并完成计划与AC00。文件：四文档、旧报告、task1证据；R08；AC00。
-- [ ] T2-01 核实并截取B3/C3/D3、Commit、team目录及网页证据。文件：evidence、事实清单；R03–R05/R09；AC03/AC04/AC07。
-- [ ] T2-02 重写Word、插入图片与来源。文件：Program_Design.docx、报告生成源；R01/R02/R05–R07；AC01/AC02/AC05。
-- [ ] T2-03 逐页复核、同步入口与交接。文件：checklist、README、handoffs；R07/R08；AC05/AC06。
-
-命令与实际结果在checklist中记录；未运行前不勾选。
+- [x] T2-00 读取材料并核对课程要求、Git 历史与截图清单。已完成基线、PR #7/#8/#9 与 91 项日志核对。
+- [x] T2-01 补齐 GitHub Contributors 截图并核实 B3/C3/D3、Commit、team 目录与网页证据。已新增 `doc/task2/evidence/contributors.png`。
+- [x] T2-02 重写 A4 图文版 Word 报告、插入 15 张截图与可点击链接，归档旧 PDF。已生成 `doc/Program_Design.docx`，旧 PDF 移至 `doc/task2/source/Program_Design-20261220.pdf`。
+- [x] T2-03 核对 OOXML 结构、表格宽度、图片比例与去 AI 化文风，同步 README 与交接。

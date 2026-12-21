@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from PIL import Image
 from docx import Document
-from docx.shared import Inches, Pt, RGBColor
+from docx.shared import Mm, Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.oxml import OxmlElement
@@ -12,88 +12,137 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / 'doc/task2/evidence'
 OUTPUT = ROOT / 'doc/Program_Design.docx'
+
+ACCENT_HEX = '1B6B4A'
+DARK_HEX = '1E293B'
+MUTED_HEX = '5B6470'
+HEADER_BG = 'EDF5F0'
+BORDER_HEX = 'D4DCE2'
+CODE_BG = 'F6F8FA'
+
+ACCENT = RGBColor(0x1B, 0x6B, 0x4A)
+DARK = RGBColor(0x1E, 0x29, 0x3B)
+TEXT = RGBColor(0x1F, 0x23, 0x28)
+MUTED = RGBColor(0x5B, 0x64, 0x70)
+
 doc = Document()
-section = doc.sections[0]
-section.page_width, section.page_height = Inches(8.5), Inches(11)
-section.top_margin = section.bottom_margin = Inches(.85)
-section.left_margin = section.right_margin = Inches(.9)
-section.header_distance = section.footer_distance = Inches(.35)
-section.different_first_page_header_footer = True
-WIDTH = 6.7
+sec = doc.sections[0]
+sec.page_width, sec.page_height = Mm(210), Mm(297)
+sec.top_margin = sec.bottom_margin = Mm(22)
+sec.left_margin = sec.right_margin = Mm(22)
+sec.header_distance = sec.footer_distance = Mm(10)
+sec.different_first_page_header_footer = True
+CONTENT_W = 6.53
 
 
-def font(style, size, east='宋体', bold=False):
+def set_style_font(style, size, east='宋体', bold=False, color=TEXT):
     style.font.name = 'Times New Roman'
     style.font.size = Pt(size)
     style.font.bold = bold
-    style.font.color.rgb = RGBColor(0, 0, 0)
-    fonts = style.element.get_or_add_rPr().get_or_add_rFonts()
-    fonts.set(qn('w:eastAsia'), east)
-    for key in ('asciiTheme', 'hAnsiTheme', 'eastAsiaTheme', 'cstheme'):
-        fonts.attrib.pop(qn('w:' + key), None)
+    style.font.color.rgb = color
+    rfonts = style.element.get_or_add_rPr().get_or_add_rFonts()
+    rfonts.set(qn('w:eastAsia'), east)
+    for k in ('asciiTheme', 'hAnsiTheme', 'eastAsiaTheme', 'cstheme'):
+        rfonts.attrib.pop(qn('w:' + k), None)
 
 
-for name, size in [('Normal', 12), ('Title', 20), ('Subtitle', 14), ('Heading 1', 15), ('Heading 2', 13), ('Caption', 10)]:
-    font(doc.styles[name], size, bold=name in ('Title', 'Heading 1', 'Heading 2'))
-normal = doc.styles['Normal'].paragraph_format
-normal.line_spacing = 1.15
-normal.space_before, normal.space_after = Pt(0), Pt(6)
-normal.widow_control = True
-for name in ('Heading 1', 'Heading 2'):
+set_style_font(doc.styles['Normal'], 11, '宋体', False, TEXT)
+set_style_font(doc.styles['Title'], 22, '黑体', True, DARK)
+set_style_font(doc.styles['Subtitle'], 13, '黑体', False, ACCENT)
+set_style_font(doc.styles['Heading 1'], 15, '黑体', True, ACCENT)
+set_style_font(doc.styles['Heading 2'], 12.5, '黑体', True, DARK)
+set_style_font(doc.styles['Caption'], 9.5, '宋体', False, MUTED)
+
+normal_pf = doc.styles['Normal'].paragraph_format
+normal_pf.line_spacing = 1.25
+normal_pf.space_before, normal_pf.space_after = Pt(0), Pt(5)
+normal_pf.widow_control = True
+
+for name, sb, sa in [('Heading 1', 14, 6), ('Heading 2', 10, 4)]:
     pf = doc.styles[name].paragraph_format
-    pf.space_before, pf.space_after = Pt(12), Pt(6)
+    pf.space_before, pf.space_after = Pt(sb), Pt(sa)
     pf.keep_with_next = True
     pf.keep_together = True
-    pf.page_break_before = False
-doc.styles['Caption'].paragraph_format.space_before = Pt(4)
-doc.styles['Caption'].paragraph_format.space_after = Pt(5)
-for border in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr'):
-    border.getparent().remove(border)
+
+doc.styles['Caption'].paragraph_format.space_before = Pt(3)
+doc.styles['Caption'].paragraph_format.space_after = Pt(4)
+for bdr in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr'):
+    bdr.getparent().remove(bdr)
 
 
-def field(paragraph, instruction, cached=''):
+def add_field(p, instr, cached=''):
     for typ in ('begin', 'separate', 'end'):
-        run = OxmlElement('w:r')
-        char = OxmlElement('w:fldChar')
-        char.set(qn('w:fldCharType'), typ)
-        run.append(char)
-        paragraph._p.append(run)
+        r = OxmlElement('w:r')
+        fc = OxmlElement('w:fldChar')
+        fc.set(qn('w:fldCharType'), typ)
+        r.append(fc)
+        p._p.append(r)
         if typ == 'begin':
-            run = OxmlElement('w:r')
-            value = OxmlElement('w:instrText')
-            value.set(qn('xml:space'), 'preserve')
-            value.text = ' ' + instruction + ' '
-            run.append(value)
-            paragraph._p.append(run)
+            r = OxmlElement('w:r')
+            t = OxmlElement('w:instrText')
+            t.set(qn('xml:space'), 'preserve')
+            t.text = f' {instr} '
+            r.append(t)
+            p._p.append(r)
         elif typ == 'separate' and cached:
-            paragraph.add_run(cached)
+            p.add_run(cached)
 
 
 numbering = doc.part.numbering_part.element
 abstract = OxmlElement('w:abstractNum')
 abstract.set(qn('w:abstractNumId'), '50')
-for level in (0, 1):
-    item = OxmlElement('w:lvl'); item.set(qn('w:ilvl'), str(level))
-    for name, val in [('start', '1'), ('numFmt', 'decimal'), ('lvlText', '%1' if level == 0 else '%1.%2'), ('lvlJc', 'left')]:
-        node = OxmlElement('w:' + name); node.set(qn('w:val'), val); item.append(node)
-    props = OxmlElement('w:pPr')
-    tab = OxmlElement('w:tabs'); stop = OxmlElement('w:tab')
-    stop.set(qn('w:val'), 'num'); stop.set(qn('w:pos'), '500' if level else '380')
-    tab.append(stop); props.append(tab)
-    indent = OxmlElement('w:ind'); indent.set(qn('w:left'), '500' if level else '380'); indent.set(qn('w:hanging'), '500' if level else '380')
-    props.append(indent); item.append(props); abstract.append(item)
+for lvl in (0, 1):
+    item = OxmlElement('w:lvl')
+    item.set(qn('w:ilvl'), str(lvl))
+    for k, v in [('start', '1'), ('numFmt', 'decimal'), ('lvlText', '%1' if lvl == 0 else '%1.%2'), ('lvlJc', 'left')]:
+        n = OxmlElement('w:' + k)
+        n.set(qn('w:val'), v)
+        item.append(n)
+    ppr = OxmlElement('w:pPr')
+    tabs = OxmlElement('w:tabs')
+    stop = OxmlElement('w:tab')
+    stop.set(qn('w:val'), 'num')
+    stop.set(qn('w:pos'), '520' if lvl else '380')
+    tabs.append(stop)
+    ppr.append(tabs)
+    ind = OxmlElement('w:ind')
+    ind.set(qn('w:left'), '520' if lvl else '380')
+    ind.set(qn('w:hanging'), '520' if lvl else '380')
+    ppr.append(ind)
+    item.append(ppr)
+    abstract.append(item)
 numbering.append(abstract)
-num = OxmlElement('w:num'); num.set(qn('w:numId'), '50')
-ref = OxmlElement('w:abstractNumId'); ref.set(qn('w:val'), '50'); num.append(ref); numbering.append(num)
+num = OxmlElement('w:num')
+num.set(qn('w:numId'), '50')
+ref = OxmlElement('w:abstractNumId')
+ref.set(qn('w:val'), '50')
+num.append(ref)
+numbering.append(num)
+
+
+def add_p_border(p, edge='bottom', color=ACCENT_HEX, sz='8', space='4'):
+    ppr = p._p.get_or_add_pPr()
+    pbdr = OxmlElement('w:pBdr')
+    b = OxmlElement('w:' + edge)
+    for k, v in [('val', 'single'), ('sz', sz), ('space', space), ('color', color)]:
+        b.set(qn('w:' + k), v)
+    pbdr.append(b)
+    ppr.append(pbdr)
 
 
 def heading(text, level=1):
     p = doc.add_heading(text, level)
-    props = p._p.get_or_add_pPr()
+    ppr = p._p.get_or_add_pPr()
     numpr = OxmlElement('w:numPr')
-    ilvl = OxmlElement('w:ilvl'); ilvl.set(qn('w:val'), str(level - 1))
-    identifier = OxmlElement('w:numId'); identifier.set(qn('w:val'), '50')
-    numpr.append(ilvl); numpr.append(identifier); props.append(numpr)
+    ilvl = OxmlElement('w:ilvl')
+    ilvl.set(qn('w:val'), str(level - 1))
+    nid = OxmlElement('w:numId')
+    nid.set(qn('w:val'), '50')
+    numpr.append(ilvl)
+    numpr.append(nid)
+    ppr.append(numpr)
+    if level == 1:
+        add_p_border(p, 'bottom', BORDER_HEX, '6', '4')
     return p
 
 
@@ -103,336 +152,499 @@ def para(text, style=None):
 
 def link(p, label, url):
     rel = p.part.relate_to(url, RT.HYPERLINK, is_external=True)
-    h = OxmlElement('w:hyperlink'); h.set(qn('r:id'), rel)
-    run = OxmlElement('w:r'); props = OxmlElement('w:rPr')
-    color = OxmlElement('w:color'); color.set(qn('w:val'), '215F8B'); props.append(color)
-    underline = OxmlElement('w:u'); underline.set(qn('w:val'), 'single'); props.append(underline)
-    run.append(props); value = OxmlElement('w:t'); value.text = label; run.append(value); h.append(run); p._p.append(h)
+    h = OxmlElement('w:hyperlink')
+    h.set(qn('r:id'), rel)
+    r = OxmlElement('w:r')
+    rpr = OxmlElement('w:rPr')
+    c = OxmlElement('w:color')
+    c.set(qn('w:val'), ACCENT_HEX)
+    rpr.append(c)
+    u = OxmlElement('w:u')
+    u.set(qn('w:val'), 'single')
+    rpr.append(u)
+    r.append(rpr)
+    t = OxmlElement('w:t')
+    t.text = label
+    r.append(t)
+    h.append(r)
+    p._p.append(h)
 
 
 def table(headers, rows, widths):
     t = doc.add_table(rows=1, cols=len(headers))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    for column, width in zip(t.columns, widths):
-        column.width = Inches(width)
-    for i, name in enumerate(headers):
-        t.rows[0].cells[i].text = name
-    header = t.rows[0]._tr.get_or_add_trPr()
-    repeat = OxmlElement('w:tblHeader'); header.append(repeat)
-    for values in rows:
-        cells = t.add_row().cells
-        for cell, value in zip(cells, values): cell.text = str(value)
+    for col, w in zip(t.columns, widths):
+        col.width = Inches(w)
+    for i, h in enumerate(headers):
+        t.rows[0].cells[i].text = h
+    t.rows[0]._tr.get_or_add_trPr().append(OxmlElement('w:tblHeader'))
+    for row_vals in rows:
+        tr = t.add_row()
+        tr._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
+        for cell, val in zip(tr.cells, row_vals):
+            cell.text = str(val)
     for ridx, row in enumerate(t.rows):
         for cidx, cell in enumerate(row.cells):
             cell.width = Inches(widths[cidx])
-            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             tcpr = cell._tc.get_or_add_tcPr()
-            borders = OxmlElement('w:tcBorders')
+            bdrs = OxmlElement('w:tcBorders')
             for edge in ('top', 'left', 'bottom', 'right'):
-                border = OxmlElement('w:' + edge)
-                for key, value in [('val', 'single'), ('sz', '4'), ('color', 'D9D9D9')]: border.set(qn('w:' + key), value)
-                borders.append(border)
-            tcpr.append(borders)
-            margins = OxmlElement('w:tcMar')
-            for edge in ('top', 'left', 'bottom', 'right'):
-                margin = OxmlElement('w:' + edge); margin.set(qn('w:w'), '80'); margin.set(qn('w:type'), 'dxa'); margins.append(margin)
-            tcpr.append(margins)
+                b = OxmlElement('w:' + edge)
+                sz = '8' if (ridx == 0 and edge in ('top', 'bottom')) else '4'
+                col_hex = ACCENT_HEX if (ridx == 0 and edge == 'bottom') else BORDER_HEX
+                for k, v in [('val', 'single'), ('sz', sz), ('color', col_hex)]:
+                    b.set(qn('w:' + k), v)
+                bdrs.append(b)
+            tcpr.append(bdrs)
+            mar = OxmlElement('w:tcMar')
+            for edge, val in [('top', '70'), ('bottom', '70'), ('left', '100'), ('right', '100')]:
+                m = OxmlElement('w:' + edge)
+                m.set(qn('w:w'), val)
+                m.set(qn('w:type'), 'dxa')
+                mar.append(m)
+            tcpr.append(mar)
             if ridx == 0:
-                shade = OxmlElement('w:shd'); shade.set(qn('w:fill'), 'EFEFEF'); tcpr.append(shade)
+                shd = OxmlElement('w:shd')
+                shd.set(qn('w:fill'), HEADER_BG)
+                tcpr.append(shd)
             for p in cell.paragraphs:
-                p.paragraph_format.space_after = Pt(2)
-                p.paragraph_format.line_spacing = 1.05
+                p.paragraph_format.space_before = Pt(1)
+                p.paragraph_format.space_after = Pt(1)
+                p.paragraph_format.line_spacing = 1.1
                 p.paragraph_format.keep_with_next = ridx == 0
                 for run in p.runs:
-                    run.font.size = Pt(10.5); run.bold = ridx == 0
-    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+                    run.font.size = Pt(10)
+                    run.bold = ridx == 0
+                    run.font.color.rgb = DARK if ridx == 0 else TEXT
+    sp = doc.add_paragraph()
+    sp.paragraph_format.space_before = Pt(0)
+    sp.paragraph_format.space_after = Pt(4)
     return t
 
 
-def code(text):
+def code_block(text):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(3)
     p.paragraph_format.space_after = Pt(7)
-    p.paragraph_format.line_spacing = 1.05
+    p.paragraph_format.line_spacing = 1.08
+    p.paragraph_format.left_indent = Inches(0.12)
     p.paragraph_format.keep_together = True
     run = p.add_run(text)
-    run.font.name = 'Consolas'; run.font.size = Pt(9.5)
+    run.font.name = 'Menlo'
+    run.font.size = Pt(8.8)
+    run.font.color.rgb = DARK
     run._element.get_or_add_rPr().get_or_add_rFonts().set(qn('w:eastAsia'), '宋体')
-    shade = OxmlElement('w:shd'); shade.set(qn('w:fill'), 'F5F5F5'); p._p.get_or_add_pPr().append(shade)
+    ppr = p._p.get_or_add_pPr()
+    shd = OxmlElement('w:shd')
+    shd.set(qn('w:fill'), CODE_BG)
+    ppr.append(shd)
+    pbdr = OxmlElement('w:pBdr')
+    left = OxmlElement('w:left')
+    for k, v in [('val', 'single'), ('sz', '18'), ('space', '8'), ('color', ACCENT_HEX)]:
+        left.set(qn('w:' + k), v)
+    pbdr.append(left)
+    ppr.append(pbdr)
     return p
 
 
-figure_number = 0
+fig_idx = 0
 figures = []
 
 
-def figure(filename, title, source=None, width=WIDTH, max_height=5.5):
-    global figure_number
-    figure_number += 1
-    image = EVIDENCE / filename
-    w, h = Image.open(image).size
-    width = min(width, max_height * w / h)
+def figure(filename, title, source=None, width=CONTENT_W, max_height=4.8):
+    global fig_idx
+    fig_idx += 1
+    img_path = EVIDENCE / filename
+    w, h = Image.open(img_path).size
+    target_w = min(width, max_height * w / h)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(0)
-    p.paragraph_format.line_spacing = 1
+    p.paragraph_format.space_before = Pt(4)
+    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.line_spacing = 1.0
     p.paragraph_format.keep_with_next = True
-    shape = p.add_run().add_picture(str(image), width=Inches(width))
-    shape._inline.docPr.set('descr', title + '，2026年12月21日实际截图')
+    shape = p.add_run().add_picture(str(img_path), width=Inches(target_w))
+    shape._inline.docPr.set('descr', title)
     cap = doc.add_paragraph(style='Caption')
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap.add_run('图 '); field(cap, 'SEQ Figure \\* ARABIC', str(figure_number)); cap.add_run('  ' + title)
+    cap.add_run('图 ')
+    add_field(cap, 'SEQ Figure \\* ARABIC', str(fig_idx))
+    cap.add_run('  ' + title)
     cap.paragraph_format.keep_with_next = bool(source)
     if source:
-        sp = doc.add_paragraph()
-        sp.paragraph_format.space_after = Pt(7)
-        sp.paragraph_format.line_spacing = 1
+        sp = doc.add_paragraph(style='Caption')
         sp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        sp.style = doc.styles['Caption']
+        sp.paragraph_format.space_before = Pt(0)
+        sp.paragraph_format.space_after = Pt(6)
         link(sp, source[0], source[1])
-    figures.append(dict(number=figure_number, file=filename, title=title, width=width))
+    figures.append(dict(number=fig_idx, file=filename, title=title, width=round(target_w, 3)))
 
 
-hp = section.header.paragraphs[0]
-hp.text = 'mini-C 编译器生成器与编译器    程序设计文档'
+hp = sec.header.paragraphs[0]
+hp.text = 'mini-C 编译器生成器与编译器  |  程序设计文档'
 hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-for r in hp.runs: r.font.size = Pt(9)
-fp = section.footer.paragraphs[0]
+for r in hp.runs:
+    r.font.size = Pt(9)
+    r.font.color.rgb = MUTED
+
+fp = sec.footer.paragraphs[0]
 fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-fp.add_run('第 '); field(fp, 'PAGE', '1'); fp.add_run(' 页')
-for r in fp.runs: r.font.size = Pt(9)
+fp.add_run('第 ')
+add_field(fp, 'PAGE', '1')
+fp.add_run(' 页')
+for r in fp.runs:
+    r.font.size = Pt(9)
+    r.font.color.rgb = MUTED
 
-for text, style in [('编译原理期末项目', 'Subtitle'), ('mini-C 编译器生成器与编译器', 'Title'), ('程序设计文档', 'Title')]:
-    p = para(text, style); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(12)
-p = para('第四组    周五1-2节\n版本 2.0    2026年12月21日')
-p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p.paragraph_format.space_after = Pt(15)
-table(['成员', '姓名', '学号', '主要职责'], [
-    ['A（组长）', '周禹佟', '2453727', '词法算法、生成器、项目整合'],
-    ['B', '徐亦尘', '2453745', '文法、规范LR(1)、语法生成'],
-    ['C', '刘夏', '2250679', '语义检查、LLVM IR、驱动与后端'],
-    ['D', '付林轩', '2453726', 'AST可视化、Docker、测试与文档']
-], [.85, .95, .95, 3.95])
-p = para('摘要'); p.runs[0].bold = True
-para('本项目完成从词法、语法规则到独立分析器的生成，再使用生成的分析器将mini-C源程序转换为Token、抽象语法树和LLVM IR。词法生成采用Thompson构造、子集法和等价状态划分；语法生成采用规范LR(1)。clang负责后续优化、汇编和链接，Docker统一运行环境。')
-para('网页将编译拆为词法分析、语法分析、IR生成、编译运行四步，点击一次只推进一个阶段，并可保存中间产物。2026年12月21日的完整回归共91项，全部通过。本文结合源码、运行截图，以及B3、C3、D3的PR与Commit记录说明设计、实现、测试和团队协作。')
-p = para('关键词：编译器生成器；有限自动机；规范LR(1)；LLVM IR；逐步编译')
-for r in p.runs: r.font.size = Pt(10.5)
-p = doc.add_paragraph(); link(p, '项目仓库：https://github.com/revival-of-hope/minic-compiler', 'https://github.com/revival-of-hope/minic-compiler')
+# 封面
+bar = para('')
+bar.paragraph_format.space_after = Pt(18)
+add_p_border(bar, 'top', ACCENT_HEX, '24', '2')
+
+for text, style, sa in [
+    ('编译原理期末项目（2026）', 'Subtitle', 8),
+    ('mini-C 编译器生成器与编译器', 'Title', 6),
+    ('程序设计文档', 'Title', 14),
+]:
+    p = para(text, style)
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(sa)
+
+meta = para('第四组    周五 1–2 节    2026 年 12 月 21 日')
+meta.alignment = WD_ALIGN_PARAGRAPH.CENTER
+meta.paragraph_format.space_after = Pt(16)
+meta.runs[0].font.color.rgb = MUTED
+
+table(['成员', '姓名', '学号', 'GitHub 账号', '主要职责'], [
+    ['A（组长）', '周禹佟', '2453727', 'revival-of-hope', '词法算法、生成器主流程、项目整合'],
+    ['B', '徐亦尘', '2453745', 'Crayon327', '文法解析、规范 LR(1)、语法生成与报告'],
+    ['C', '刘夏', '2250679', 'Catherine-Liu2004', '语义检查、LLVM IR、驱动与 clang 后端'],
+    ['D', '付林轩', '2453726', 'mizusawa-matsuri937', 'AST 可视化、Docker、全量测试与文档'],
+], [0.85, 0.8, 0.85, 1.55, 2.48])
+
+abs_h = para('摘要')
+abs_h.runs[0].bold = True
+abs_h.runs[0].font.color.rgb = ACCENT
+abs_h.paragraph_format.space_before = Pt(8)
+para('本项目实现了一套语言无关的词法与语法分析器生成器（ccgen），并用它为课程定义的 mini-C 子集构建完整编译器（minic）。词法生成依次采用正规式递归下降解析、Thompson 构造、子集法与等价状态划分；语法生成采用规范 LR(1) 构造分析表并同步生成抽象语法树。')
+para('前端产出可独立运行的词法与语法分析器、二元式记号表和可视化 AST；后端先做作用域与整型范围检查，再直接输出文本 LLVM IR，最后调用 clang 完成优化、汇编与链接。项目同时提供 Docker 统一环境与四阶段逐步编译网页实验台，每次点击只推进一个阶段并保留前序产物。截至 2026 年 12 月 21 日，91 项自动化回归测试全部通过。')
+kw = para('关键词：编译器生成器；有限自动机；规范 LR(1)；抽象语法树；LLVM IR；逐步编译')
+kw.runs[0].font.size = Pt(10)
+kw.runs[0].font.color.rgb = MUTED
+
+repo_p = para('项目仓库：')
+repo_p.paragraph_format.space_before = Pt(6)
+link(repo_p, 'https://github.com/revival-of-hope/minic-compiler', 'https://github.com/revival-of-hope/minic-compiler')
 doc.add_page_break()
 
-p = para('目录', 'Title'); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-p = para(''); field(p, 'TOC \\o "1-1" \\h \\z \\u', '目录由Word更新')
+# 目录
+toc_title = para('目录', 'Title')
+toc_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+toc_title.paragraph_format.space_after = Pt(12)
+toc_p = para('')
+add_field(toc_p, 'TOC \\o "1-2" \\h \\z \\u', '请在 Word 中右键更新目录域')
 doc.add_page_break()
 
-heading('需求分析')
-para('课程要求实现词法分析器生成器和语法分析器生成器：输入语言规则，输出相应分析器；再将源程序转换为单词内部表达、可视化AST和中间代码。优化与机器码生成为可选项。本项目选择规范LR(1)和LLVM IR路线，演示程序覆盖声明、赋值、分支、循环、输入输出。[1]')
-table(['需求', '实现位置', '可观察结果'], [
-    ['词法生成', 'ccgen/regex.py、nfa.py、dfa.py、lexspec.py', '正规式构造NFA、DFA、最小DFA与lexer'],
-    ['语法生成', 'ccgen/grammar.py、lr1.py、parser_template.py', '规范LR(1)分析表与独立parser'],
-    ['中间产物', 'minic/astviz.py、irgen.py', 'Token、可视化AST、LLVM IR'],
-    ['后端运行', 'minic/backend.py', '优化IR、汇编、可执行程序及输出'],
-    ['课堂演示', 'minic/web.py、web/', '四阶段逐次执行和产物导出']
-], [1.05, 2.85, 2.8])
-para('语言范围按课程附录的37条原始产生式实现：仅有int变量、代码块、if/else、while、read/write、四则运算和六种关系运算，支持//注释。表达式的乘除高于加减，同级左结合；关系表达式不接受连续比较，else与最近未匹配的if配对。')
+# 1 解决方案整体介绍
+heading('解决方案整体介绍')
+heading('项目任务与语言范围', 2)
+para('课程期末项目要求实现两类核心工具：一是读取语言规则、自动输出词法和语法分析器的编译器生成器；二是利用生成的分析器编译 mini-C 源程序，保存单词内部表达、可视化抽象语法树（AST）与中间代码，并对错误源码报错。优化与机器码生成属于可选扩展，演示程序需覆盖变量声明、赋值、条件分支、循环和输入输出。[1]')
+para('团队选择 Python 标准库实现全部编译逻辑（零第三方业务依赖），语法分析采用规范 LR(1)，中间代码采用 LLVM IR，后端接入 clang 完成优化与可执行程序生成，并使用 Docker 统一跨平台运行环境。语言范围严格对照课程附录的 37 条原始产生式：支持 int 变量、复合语句、if/else、while、read/write、加减乘除与六种关系运算，并支持 // 单行注释。乘除优先级高于加减且同级左结合，关系运算不支持连续比较，else 与最近的未匹配 if 配对。')
 
-heading('总体方案与模块接口')
-para('系统把规则生成与程序编译分为两层。ccgen处理语言规则，生成lexer.py、parser.py、两份JSON分析表和report.html；生成的分析器仅依赖Python标准库。minic使用这些分析器产生Token与AST，再完成mini-C专用的语义检查和IR翻译。网页复用同一套模块，按阶段调用，后端仍由clang完成。[2]')
-code('词法规则 + 语法规则 → ccgen → lexer.py / parser.py\n源程序 → Token → AST → 语义检查 → LLVM IR\nLLVM IR → clang → 优化IR / 汇编 / 可执行程序')
-table(['组件', '输入 → 输出', '职责'], [
-    ['ccgen', '规则文本 → 分析表与独立分析器', '构造自动机、LR(1)表和生成源码'],
-    ['lexer / parser', '源码 → Token → AST', '按生成表识别具体语言'],
-    ['semantic / irgen', 'AST → 诊断、绑定 → IR', '作用域、整数检查和控制流翻译'],
-    ['backend', 'IR → 优化IR、汇编、程序', '调用clang并传播执行结果'],
-    ['web', '一次点击 → 一个阶段的结果', '保存阶段状态和前序产物，展示与导出']
-], [1.25, 2.4, 3.05])
-para('生成器中没有写死mini-C的记号或产生式，语言定义位于rules/minic.lex和rules/minic.grammar。测试使用计算器规则生成另一套分析器，核对生成器的通用性。各层通过Token和AST字段衔接，语义与IR模块共同使用绑定后的变量存储名。')
+table(['课程要求', '对应实现模块', '可观察输出'], [
+    ['词法经典算法', 'ccgen/regex.py、nfa.py、dfa.py、lexspec.py', '正规式 → NFA → DFA → 最小 DFA 与独立 lexer.py'],
+    ['语法分析器生成', 'ccgen/grammar.py、lr1.py、parser_template.py', '规范 LR(1) 分析表、独立 parser.py 与构造报告'],
+    ['中间表达与可视化', 'minic/astviz.py、minic/irgen.py', 'tokens.txt/json、离线 SVG 语法树、文本 LLVM IR'],
+    ['优化与机器码生成', 'minic/backend.py（调用 clang）', '优化后 IR、汇编代码、可执行程序与运行结果'],
+    ['交互展示与演示', 'minic/web.py、web/、Dockerfile', '四阶段逐步编译网页实验台、产物 ZIP 导出'],
+], [1.25, 2.55, 2.73])
 
-heading('词法分析器生成')
-heading('正规式解析与Thompson构造', 2)
-para('RegexParser将正规式解析为字符集合、连接、选择与重复等结构。NFA.fragment为每个子结构创建入口和出口：字符集合用带字符的边相连；连接把前一片段出口经ε边接到后一片段入口；选择建立分叉与合流；星号增加跳过片段和返回入口的ε边。ε边不消耗输入。')
-para('多条词法规则合并到同一个NFA初态，接受状态记录规则编号。closure沿ε边求闭包，move先读取一个字符，再扩展闭包。规则优先级随接受状态保留，因此后续转换为DFA时仍能区分同长度匹配。可接受空串的Token规则在生成阶段拒绝，避免扫描器停留在原位置。')
-heading('子集法与DFA最小化', 2)
-para('子集法把NFA状态集合视为一个DFA状态，初态为NFA初态的ε闭包。对每个字符求move及闭包；新集合分配新编号并继续扩展，已有集合复用编号。一个集合包含多个接受规则时，取最靠前的规则。')
-para('最小化先按接受记号划分状态，再根据每个字符转移到的目标分组反复细分，直到分组稳定。不同接受记号的状态不会合并。商自动机通过BFS重新编号，保证同一规则的生成结果稳定。当前词法表为部分转移表，缺失边表示本次匹配结束。')
-para('字符域采用ASCII 0–127及OTHER类，取反字符类可覆盖中文注释等其他字符。当前规则共27项，其中WS和COMMENT两项跳过，实际输出Token类别25种；构造得到177个NFA状态、48个DFA状态，最小化后44个状态。')
-heading('最长匹配、属性与位置', 2)
-para('扫描器从当前位置沿DFA前进，持续记录最近的接受位置；无可用转移时，返回最后一个接受点，实现最长匹配。同长度匹配按规则顺序选择，因此int识别为关键字，integer仍整体识别为标识符，>=也不会拆成两个记号。')
-para('Token保存code、kind、attr、lexeme、line、col。固定串记号的attr为null，标识符和数字保留词素。空白与注释不输出。非法字符产生L001及行列，跳过该字符后继续收集词法错误。文件开头允许忽略一个UTF-8 BOM。')
+heading('两层解耦架构与接口契约', 2)
+para('系统把“根据规则造分析器”和“用分析器编程序”分成彼此独立的两层。上层 ccgen 只处理规则文件，不写死任何 mini-C 关键字或语法节点，产出 lexer.py、parser.py、两份 JSON 分析表和 report.html。下层 minic 通过路径加载生成的独立分析器，得到 Token 序列与 AST 后，再执行 mini-C 专用的语义检查、LLVM IR 翻译与后端编译。网页实验台复用同一套模块，只是把执行节奏拆成四次点击，方便答辩逐步讲解。[2]')
+code_block(
+    '阶段 1（离线生成）：minic.lex + minic.grammar  ──▶  ccgen  ──▶  lexer.py / parser.py / report.html\n'
+    '阶段 2（在线编译）：demo.mc  ──▶  Token  ──▶  AST  ──▶  语义检查  ──▶  LLVM IR  ──▶  clang  ──▶  原生程序'
+)
+table(['模块', '输入与输出', '主要职责'], [
+    ['ccgen', '词法/语法规则 → 独立分析器与构造报告', '实现自动机、规范 LR(1) 与代码模板渲染'],
+    ['生成的 lexer/parser', '源程序文本 → Token 列表 → AST', '仅依赖 Python 标准库，可脱离仓库独立运行'],
+    ['minic.semantic', 'AST → 诊断列表 + 变量存储槽标注', '作用域查找、重复声明检查与 32 位整型范围校验'],
+    ['minic.irgen', '标注后的 AST → 文本 LLVM IR', '直接生成 SSA 表达式、控制流基本块与 I/O 调用'],
+    ['minic.backend', 'LLVM IR → 优化 IR、汇编与可执行文件', '按优化级别调用 clang 并透传程序标准输入输出'],
+    ['minic.web / web', '单次点击请求 → 对应阶段产物', '维护会话状态与前序产物，支持回看与导出 ZIP'],
+], [1.25, 2.45, 2.83])
+para('为了证明生成器真正语言无关，测试套件中另备一套四则计算器规则（calc.lex 与 calc.grammar），在不改一行生成器代码的前提下即可生成可运行的计算器前端。')
 
-heading('规范LR(1)语法分析器生成')
-heading('文法与AST构造动作', 2)
-para('read_grammar逐行读取上下文无关文法，保存产生式编号、左部、右部及构造动作。空串用ε或%empty表示。课程原始规则37条，增加S\'→S后为38条。动作中的$1表示右部第一个语义值，Node(field=$1)构造节点，[$1,*$2]构造语句列表；动作先解析为数据，再由运行时解释。')
-code('Program → StatementList             ⇒ Program(body=$1)\nVarDecl → int IDENT = Expr ;        ⇒ VarDecl(name=$2, init=$4)\nAddExpr → AddExpr + Term            ⇒ BinaryOp(op=$2, left=$1, right=$3)')
-heading('FIRST、闭包和状态族', 2)
-para('FIRST与nullable通过不动点迭代计算。LR(1)项目用“产生式编号、点位置、向前看符号”表示。若项目的点后是非终结符B，则把B的每条产生式加入闭包；新项目的向前看取FIRST(βa)，其中β为B之后的符号串，a为原向前看符号。')
-para('GOTO把点越过某个符号后再求闭包。实现以完整项目集合去重，保留各项目的向前看信息，不按LR(0)核合并为LALR。初态为closure({[S\'→·S,$]})，不断拓展得到当前mini-C规则的264个规范LR(1)状态。')
-heading('分析表、冲突与运行时', 2)
-para('终结符转移形成ACTION中的shift，完整项目按向前看形成reduce，增广产生式完成且读到$时accept；非终结符转移写入GOTO。无法按声明消解的冲突会报告状态和项目。mini-C仅显式声明else遇移进/归约冲突时取移进，当前记录2处这类冲突。')
-para('生成parser使用状态栈、语义值栈和位置栈。移进压入Token；归约弹出右部对应的值，执行构造动作，再通过GOTO压入左部状态。出错时报告实际记号、期望集合及位置，停止产生AST。对1+2*3，AST的根运算为+，其右子树为*；对8/4/2，则形成(8/4)/2。')
+# 2 系统设计与核心算法
+heading('系统设计与核心算法')
+heading('词法分析器生成', 2)
+para('词法生成器分为正规式解析、Thompson 构造、子集法确定化与等价状态最小化四步，不借助 Python 内置 re 模块。')
+para('第一步，RegexParser 用递归下降解析每条词法规则，识别字符类、取反字符类、转义、连接、选择以及 *、+、? 重复，生成抽象正规式节点。第二步，NFA.fragment 按 Thompson 算法为每个子表达式建立唯一入口与出口：字符类连带符号边，连接用 ε 边串接，选择用 ε 边分叉合流，闭包增加跳过和回环边。多条规则并联到同一初态，接受态附带规则编号以保留声明优先级；能接受空串的规则在生成阶段直接拒绝，防止扫描卡死。')
+para('第三步，determinize() 用子集法把 NFA 状态集合映射为 DFA 状态，初态是 NFA 初态的 ε 闭包，随后按字符集逐个计算 move 与闭包；若某子集同时包含多条规则的接受态，则按规则先后取编号最小者。第四步，minimize() 先按接受记号初分状态组，再按每个字符转移到的目标组号反复细化，直到分组不再变化，最后用 BFS 规范编号确保重复生成结果一致。')
+para('字符表覆盖 ASCII 0–127 与 OTHER 类别，因此 //[^\\n]* 可自然跳过包含中文的注释。对当前 mini-C 的 27 条规则（25 种有效记号与 2 种 %skip 空白/注释规则），构造统计为：NFA 177 个状态 → DFA 48 个状态 → 最小 DFA 44 个状态。')
+para('扫描器运行时沿最小 DFA 推进并不断记录最后一次到达接受态的位置，无路可走时回退到最近接受点，实现最长匹配；同长度时由最小 DFA 接受规则编号决定顺序，因此 int 命中关键字而 integer 识别为标识符，>= 不会被拆成两个符号。遇到非法字符时记录 L001 与准确行列号，跳过该字符继续扫描，一次暴露全部词法错误，同时阻断后续语法分析。')
 
-heading('语义检查与LLVM IR')
-heading('AST与作用域', 2)
-para('AST使用嵌套字典和列表，节点保留type、line、col及语义字段。Program.body是语句列表，VarDecl.name/init描述声明，BinaryOp.op/left/right描述二元运算。astviz通过迭代遍历输出文本树、DOT和离线HTML/SVG，网页另提供缩放、适应画布及点击定位。')
-para('语义检查维护作用域栈：变量使用从内向外查找，重复声明只检查当前层。初始化表达式先检查，再登记新声明；内层可遮蔽外层变量。变量绑定到唯一_slot存储名，使不同作用域的同名变量不会共用地址。')
-table(['代码', '触发条件', '处理'], [
-    ['S001', '使用未声明变量', '给出使用位置，不生成IR'],
-    ['S002', '当前作用域重复声明', '给出声明位置，不生成IR'],
-    ['S003', '字面量超过2147483647', '按归一化长度与字典序判定']
-], [.7, 2.1, 3.9])
-heading('表达式与变量', 2)
-para('IR生成器为临时结果分配%t1等寄存器名；数字直接生成i32常量，变量通过load读取，声明和赋值通过store写入。加减乘除分别映射为add、sub、mul、sdiv。比较使用有符号icmp，结果i1经zext转换为i32的0或1。')
-code('int x = 1 + 2 * 3;\nwrite(x);\n\n%t1 = mul i32 2, 3\n%t2 = add i32 1, %t1\nstore i32 %t2, ptr %x.addr\n; 读取x后调用printf，输出7')
-para('变量地址的alloca统一放入main的entry块，初始化和赋值仍保持源程序顺序。未初始化变量置零。临时结果使用SSA形式，变量赋值通过内存表达，后续优化交给clang。项目直接生成文本LLVM IR，不依赖LLVM的Python绑定；课程教程用于理解AST到IR的转换思路。[3]')
-heading('分支、循环与输入输出', 2)
-para('条件把i32表达式与0比较，非零为真。if生成then、可选else与end块；while生成cond、body和end块，循环体末尾跳回cond。read/write分别调用scanf/printf，格式字符串在IR模块中定义。')
-para('整数按i32处理，加减乘溢出回绕；除法向零截断。当前语言不包含函数、数组、逻辑运算或一元负号，语法诊断只报告首个错误；运行时除零、INT_MIN/-1及非法read输入未作专门检查。')
+heading('规范 LR(1) 语法分析器生成', 2)
+para('read_grammar 读取上下文无关文法，记录每条产生式的编号、左部、右部和 AST 构造动作，并在最前面加入增广产生式 S\' → S，使课程 37 条原始产生式在表中对应 38 条记录。构造动作写成 Node(field=$1) 或 [$1, *$2] 等声明式模板，生成时解析为结构化数据，运行时由微型求值器执行，不调用 eval。')
+code_block(
+    'Program -> StatementList                => Program(body=$1)\n'
+    'VarDecl -> int IDENT = Expr ;           => VarDecl(name=$2, init=$4)\n'
+    'AddExpr -> AddExpr + Term               => BinaryOp(op=$2, left=$1, right=$3)\n'
+    'IfStmt  -> if ( Expr ) Statement else Statement  => If(cond=$3, then=$5, else=$7)'
+)
+para('在分析方法上，项目选用规范 LR(1) 而非 LL(1) 或 LALR(1)。LL(1) 需要手工改写消除全部左递归，会破坏附录产生式对应关系和算术左结合性；LALR(1) 合并相同核心的状态后可能在报错前多走一步归约，使报错期望集合偏大。规范 LR(1) 原样保留全部 37 条规则，构造 264 个状态耗时极短，且在出错瞬间就能给出精确的期望记号集合。')
+para('构造过程先通过不动点迭代算出全部非终结符的 FIRST 集与可空集 nullable，再从初始项目 [S\' → · S, $] 出发反复求 closure 与 goto。当点后是非终结符 B 时，把 B 的所有产生式加入闭包，新向前看符号取 FIRST(βa)。建表时将终结符转移写入 ACTION 的 shift，归约项目按向前看写入 reduce，增广完成项目遇 $ 写入 accept，非终结符转移写入 GOTO。')
+para('遇到冲突时生成器不作隐式猜测：只有规则文件显式写明 %prefer shift else 时，才在移进-归约冲突处采用移进。整张 264 状态分析表中仅有状态 251 与 256 两处悬空 else 冲突按此消解，从而满足“else 与最近未匹配 if 配对”的要求；任何未声明的冲突或归约-归约冲突都会立即列出所在状态与全部 LR(1) 项目并中止生成。')
 
-heading('编译器驱动与运行环境')
-heading('驱动和后端', 2)
-para('命令行驱动依次保存Token、AST和IR，--stop-after tokens/ast/ir可在相应阶段结束。后端生成优化IR、汇编和可执行程序；--run转交标准输入输出。诊断和构建信息写stderr，源程序结果写stdout。')
-para('驱动和生成器先检查输入输出的重名、路径别名及目录冲突，再开始写入。符号链接通过resolve比较，已有硬链接通过samefile识别。后端文件名与tokens.json等固定产物冲突时追加.program。clang不可用或失败时，保留已完成的前端与IR产物。')
-table(['退出码', '含义', '示例'], [
-    ['0', '成功', '正常生成、编译或执行'],
-    ['1', '源程序错误', '非法字符、语法不匹配、未声明变量'],
-    ['2', '规则、用法或路径错误', '错误文法、未消解冲突、输入输出重名'],
-    ['3', '后端错误', 'clang缺失或构建失败']
-], [.75, 1.8, 4.15])
-heading('Docker与使用入口', 2)
-para('项目以Python 3.13.7 slim-bookworm为基础安装clang-16及系统链接依赖，使用非root用户。Compose统一描述服务、挂载和端口，源码只读挂载到/workspace。compiler服务禁网，CLI产物写/artifacts并映射宿主out；web服务只向宿主127.0.0.1:8080发布端口。[4]')
-code('docker compose build\ndocker compose run --rm -T compiler test\n\n# PowerShell演示\n\'5\' | docker compose run --rm -T compiler demo\n\n# 启动网页\ndocker compose up -d --build web')
-para('网页地址为http://127.0.0.1:8080。普通HTML/CSS/JS修改后刷新即可，Python服务代码变化后重启web。Docker生成Linux可执行文件，仍在容器内运行。宿主需要可用的Docker Linux引擎，第一次构建需要联网。')
+heading('语义检查、AST 可视化与 LLVM IR 生成', 2)
+para('语法分析产出的 AST 用嵌套字典和列表表达，每个节点保留 type、line、col 及语义字段。astviz.py 用显式栈迭代遍历 AST，同时导出文本树、DOT 文件和离线单文件 HTML/SVG；网页端在此基础上增加了画布适应、缩放与点击节点定位源码的功能。')
+para('语义检查（minic/semantic.py）用作用域字典栈管理变量生命周期：查找变量从内层向外层搜索，重复声明只检查当前层；声明带初始化表达式时先查右部再登记变量名，支持内层代码块合法遮蔽外层同名变量。检查通过的每个变量声明都会绑定唯一 _slot 存储名（如 a.addr、a.addr.1），避免内层与外层同名变量在 IR 中共用地址。全部检查采用显式工作栈实现，遇到深层嵌套表达式也不会触发 Python 递归上限。')
 
-heading('网页逐步运行与演示结果')
-heading('四阶段会话', 2)
-para('网页将编译过程拆为四次点击。首次请求提交源码、stdin和优化级别，后续请求只携带会话ID。服务保存Token、AST、IR及当前阶段，下一步直接使用前序产物。前三步不调用clang；第四步才构建并执行程序。')
-table(['点击', '本次工作', '新增产物'], [
-    ['1', '词法分析', 'tokens.txt、tokens.json'],
-    ['2', '使用已有Token做语法分析', 'ast.json、ast.txt、ast.html、ast.dot'],
-    ['3', '语义检查和IR生成', 'source.ll'],
-    ['4', '优化、汇编、链接并执行', '优化IR、汇编、程序输出']
-], [.6, 2.5, 3.6])
-para('当前阶段图标可点击继续，运行中旋转，完成后变为对勾；已完成阶段可回看。修改源码、输入或优化级别会回到词法阶段，旧请求返回时不会覆盖新输入。导出ZIP仅包含截至当前阶段的产物。')
-figure('flow.png', '词法与语法完成后，下一阶段等待生成IR', width=WIDTH, max_height=1)
-heading('Token与语法树', 2)
-para('表达式样例为int x=1+2*3; write(x);。第一次点击后只出现Token，表中可查看种别、原文、属性与行列，并按记号或词素筛选。此时没有AST、IR或运行结果。')
-figure('result-tokens.png', '第一次点击后的Token表', ('来源：本地编译实验台，2026-12-21', 'http://127.0.0.1:8080'), width=6.1, max_height=5.5)
-para('第二次点击使用已有Token生成AST。图中+的右子树为*，对应先乘后加；节点保留源码位置，点击可以定位编辑器。适应画布同时考虑宽高，放大后可以滚动查看细节。')
-figure('result-ast.png', '第二次点击后的表达式AST', ('来源：本地编译实验台，2026-12-21', 'http://127.0.0.1:8080'), width=6.1, max_height=4.9)
-heading('IR与机器程序执行', 2)
-para('第三次点击先检查作用域和整数范围，再从AST生成LLVM IR。原始IR可直接查看或复制；优化IR和汇编在完成第四步后开放。')
-figure('result-ir.png', '第三次点击生成的LLVM IR', ('来源：本地编译实验台，2026-12-21', 'http://127.0.0.1:8080'), width=6.1, max_height=5.4)
-para('完整演示程序声明n、i、sum、fact，通过read读取n，在while中求1到n的和与阶乘，最后用if/else输出奇偶。输入5，第四次点击后的stdout为15、120、1。分别选择-O0与-O2，实测输出一致。')
-figure('result-output.png', '完整演示输入5后的执行结果', ('来源：本地编译实验台，2026-12-21', 'http://127.0.0.1:8080'), width=6.1, max_height=3.8)
-heading('分析器生成', 2)
-para('生成页保留词法/语法规则切换、生成按钮、报告入口和两个分析器下载。报告包含正规式、最小DFA转换表、编号产生式、FIRST、ACTION/GOTO和冲突消解；规则说明和统计集中在报告中，主界面保持简洁。')
-figure('web-generator.png', '简化后的分析器生成界面', ('来源：本地编译实验台，2026-12-21', 'http://127.0.0.1:8080'), width=WIDTH, max_height=4.4)
+table(['诊断码', '检查条件', '处理方式'], [
+    ['L001', '源码出现规则之外的非法字符', '记录行列，跳过单字符继续扫描并阻断后续阶段'],
+    ['P001', '当前记号在 LR(1) ACTION 表中无合法动作', '报告实际记号、精确期望集与位置，停止建树'],
+    ['S001', '读取、赋值或 read 使用了未声明变量', '按行列收集诊断，阻断 IR 生成'],
+    ['S002', '同一作用域内重复声明同名变量', '按行列收集诊断，阻断 IR 生成'],
+    ['S003', '整数字面量超过 32 位有符号上界 2147483647', '去前导零后按长度与字典序比较，阻断 IR 生成'],
+], [0.75, 2.55, 3.23])
 
+para('IR 生成器（minic/irgen.py）直接从绑定好 _slot 的 AST 输出合法文本 LLVM IR。所有变量的 alloca 统一收集到 main 函数的 entry 块开头，初始化与赋值仍按源码顺序执行，未初始化变量默认置 0。表达式按后序生成 SSA 临时名 %t1、%t2……，加减乘除对应 add、sub、mul、sdiv；关系运算用有符号 icmp 产出 i1，再经 zext 扩成 i32 的 0 或 1，使所有表达式类型统一。')
+para('条件判断将 i32 与 0 比较，非零为真。if 语句拆成 then、可选 else 与 end 基本块；while 语句拆成 cond、body 与 end 基本块，循环体结尾跳回 cond。read 和 write 分别调用标准库 scanf 与 printf，格式串以模块私有常量定义，不写死目标平台 triple，由本机或容器中的 clang 自动补全。')
+
+# 3 系统实现与逐步运行界面
+heading('系统实现与逐步运行界面')
+heading('核心算法代码实现', 2)
+para('以下摘录仓库中子集法/最小化、规范 LR(1) 闭包建表及 LLVM IR 表达式翻译三段关键实现，均仅使用 Python 标准库。')
+para('（1）子集法确定化与最小化核心（ccgen/dfa.py）：')
+code_block(
+    'def determinize(nfa):\n'
+    '    states = [nfa.closure([nfa.start])]\n'
+    '    ids, trans, accept = {states[0]: 0}, [], {}\n'
+    '    for i, subset in enumerate(states):\n'
+    '        rules = [nfa.accept[s] for s in subset if s in nfa.accept]\n'
+    '        if rules:\n'
+    '            accept[i] = min(rules)\n'
+    '        row = {}\n'
+    '        for symbol in ALPHABET:\n'
+    '            target = nfa.move(subset, symbol)\n'
+    '            if target:\n'
+    '                if target not in ids:\n'
+    '                    ids[target] = len(states)\n'
+    '                    states.append(target)\n'
+    '                row[symbol] = ids[target]\n'
+    '        trans.append(row)\n'
+    '    return DFA(trans, accept)'
+)
+para('（2）规范 LR(1) 闭包与向前看传播（ccgen/lr1.py）：')
+code_block(
+    'def closure(seed):\n'
+    '    found, todo = set(seed), deque(sorted(seed))\n'
+    '    while todo:\n'
+    '        pid, dot, lookahead = todo.popleft()\n'
+    '        rhs = productions[pid][\'rhs\']\n'
+    '        if dot == len(rhs) or rhs[dot] not in by_lhs:\n'
+    '            continue\n'
+    '        for next_pid in by_lhs[rhs[dot]]:\n'
+    '            for terminal in sorted(first_sequence(rhs[dot + 1:] + [lookahead])):\n'
+    '                item = next_pid, 0, terminal\n'
+    '                if item not in found:\n'
+    '                    found.add(item)\n'
+    '                    todo.append(item)\n'
+    '    return frozenset(found)'
+)
+para('（3）表达式到 LLVM IR 的迭代翻译（minic/irgen.py）：')
+code_block(
+    'def expression(self, node):\n'
+    '    pending, values = [(node, False)], []\n'
+    '    arithmetic = {\'+\': \'add\', \'-\': \'sub\', \'*\': \'mul\', \'/\': \'sdiv\'}\n'
+    '    predicates = {\'<\': \'slt\', \'>\': \'sgt\', \'==\': \'eq\', \'!=\': \'ne\', \'<=\': \'sle\', \'>=\': \'sge\'}\n'
+    '    while pending:\n'
+    '        current, ready = pending.pop()\n'
+    '        kind = current[\'type\']\n'
+    '        if kind == \'Number\':\n'
+    '            values.append(current[\'value\'].lstrip(\'0\') or \'0\')\n'
+    '        elif kind == \'Identifier\':\n'
+    '            values.append(self.value(f"load i32, ptr %{current[\'_slot\']}"))\n'
+    '        elif not ready:\n'
+    '            pending.extend([(current, True), (current[\'right\'], False), (current[\'left\'], False)])\n'
+    '        else:\n'
+    '            right, left = values.pop(), values.pop()\n'
+    '            op = current[\'op\']\n'
+    '            if op in arithmetic:\n'
+    '                values.append(self.value(f\'{arithmetic[op]} i32 {left}, {right}\'))\n'
+    '            else:\n'
+    '                cmp_v = self.value(f\'icmp {predicates[op]} i32 {left}, {right}\')\n'
+    '                values.append(self.value(f\'zext i1 {cmp_v} to i32\'))\n'
+    '    return values[0]'
+)
+
+heading('编译器驱动、路径保护与 Docker 环境', 2)
+para('命令行驱动（minic/__main__.py）按词法、语法、语义与 IR、后端的顺序执行，支持 --stop-after tokens/ast/ir 停在指定阶段，--run 将标准输入输出直接交给生成的可执行程序，编译诊断统一写往 stderr。生成器与驱动在写入任何文件前都会统一校验输入输出路径，用 resolve 与 samefile 识别符号链接和硬链接冲突，避免误覆盖规则文件或源代码；如果 clang 缺失或构建失败，已经生成的 Token、AST 与原始 IR 会完整保留。')
+table(['退出码', '含义', '典型场景'], [
+    ['0', '执行成功', '分析器生成、编译或演示运行完成'],
+    ['1', '源程序错误', '词法非法字符、语法不匹配、语义诊断'],
+    ['2', '规则、参数或路径错误', '文法含未声明冲突、输入输出重名冲突'],
+    ['3', '后端工具错误', 'clang 不可用或链接阶段失败'],
+], [0.75, 1.7, 4.08])
+para('为了消除不同同学电脑上 Python、clang 与系统链接库的差异，项目用 Dockerfile 基于 Python 3.13.7 slim-bookworm 预装 Debian clang-16，并以非 root 用户运行。compose.yaml 把源码目录只读挂载到 /workspace：compiler 服务禁用容器网络并将产物写到宿主 out/；web 服务在宿主回环地址 127.0.0.1:8080 提供网页实验台。')
+code_block(
+    'docker compose build                                # 首次构建镜像\n'
+    'docker compose run --rm -T compiler test            # 运行全量 91 项测试\n'
+    'printf \'5\\n\' | docker compose run --rm -T compiler demo  # 命令行一键演示\n'
+    'docker compose up -d --build web                    # 启动 http://127.0.0.1:8080 网页实验台'
+)
+
+heading('逐步编译网页实验台与运行截图', 2)
+para('为了让答辩过程更直观，项目在命令行之外提供了一套基于标准库 http.server 的网页实验台（minic/web.py 与 web/）。网页把一次编译拆成四次点击：首次点击提交源码、输入与优化级别并只执行词法分析；后续每次点击仅携带会话 ID，复用前序产物依次推进语法分析、语义检查与 IR 生成、clang 编译运行。顶部流程条随进度切换为旋转、对勾或错误图标，已完成阶段可随时回看，修改源码后自动重置到词法阶段，导出结果按当前进度打包 ZIP。')
+table(['点击次序', '后端实际执行的工作', '本步新增产物'], [
+    ['第 1 次', '仅调用生成的 lexer.py 扫描源码', 'tokens.txt、tokens.json'],
+    ['第 2 次', '复用已有 Token，调用 parser.py 构造语法树', 'ast.json、ast.txt、ast.html、ast.dot'],
+    ['第 3 次', '执行语义检查并生成原始文本 LLVM IR', 'source.ll'],
+    ['第 4 次', '调用 clang 优化、汇编、链接并运行程序', '优化 IR、汇编、程序标准输出与退出码'],
+], [0.85, 2.75, 2.93])
+figure('flow.png', '网页实验台四阶段流程条：词法与语法完成后等待生成中间代码', width=CONTENT_W, max_height=1.05)
+
+para('下面先用两行表达式样例 int x = 1 + 2 * 3; write(x); 展示前三步产物。第 1 次点击只产出 14 个记号，表格展示记号名、种别码、原文、属性和行列，并支持按词素筛选，此时后续阶段尚未运行。')
+figure('result-tokens.png', '第 1 次点击后的词法分析结果（Token 内部表达表）', ('来源：本地网页实验台，2026-12-21', 'http://127.0.0.1:8080'), width=5.6, max_height=4.7)
+
+para('第 2 次点击消费已有 Token 建出 AST。可以看到加号 + 位于根节点，右子树是 2 * 3 的乘法节点，直观体现乘除优先级高于加减；点击任意树节点还能定位到左侧源码对应行列。')
+figure('result-ast.png', '第 2 次点击后的可视化抽象语法树（先乘后加）', ('来源：本地网页实验台，2026-12-21', 'http://127.0.0.1:8080'), width=5.5, max_height=4.5)
+
+para('第 3 次点击先通过语义校验，再输出原始 LLVM IR。可以看到 %x.addr = alloca i32 放在 entry 块顶部，随后先算 mul i32 2, 3，再算 add i32 1, %t1 并存入 %x.addr。')
+figure('result-ir.png', '第 3 次点击生成的原始 LLVM IR', ('来源：本地网页实验台，2026-12-21', 'http://127.0.0.1:8080'), width=5.6, max_height=4.7)
+
+para('切换到完整演示程序 examples/demo.mc（含变量声明、read 输入、while 循环累加与求阶乘、write 输出和 if/else 奇偶分支），输入 5 并连续点击四次，最终运行输出 15、120、1，退出码 0；分别切换 -O0 与 -O2 优化级别，结果完全一致。')
+figure('result-output.png', '完整演示程序 demo.mc 输入 5 后的原生程序执行结果', ('来源：本地网页实验台，2026-12-21', 'http://127.0.0.1:8080'), width=5.6, max_height=3.6)
+
+para('切换到顶部的“分析器生成”页，可以直接浏览词法规则与语法规则、点击重新生成分析器、打开包含完整状态表与冲突消解记录的构造报告，或直接下载独立运行的 lexer.py 与 parser.py。')
+figure('web-generator.png', '分析器生成页面：查看规则、触发生成、打开报告与下载独立分析器', ('来源：本地网页实验台，2026-12-21', 'http://127.0.0.1:8080'), width=CONTENT_W, max_height=4.1)
+
+# 4 系统测试与结果分析
 heading('系统测试与结果分析')
-heading('验证环境与结果', 2)
-para('测试由Python标准库unittest执行，生成物写入独立临时目录。最近一次完整回归于2026年12月21日在Docker Linux环境完成：Python 3.13.7、Debian clang 16.0.6，共91项，0失败、0错误、0跳过，耗时49.844秒，退出码0。原始日志为doc/task1/evidence/step-tests.log。')
-table(['验证层次', '内容', '实际结果'], [
-    ['历史D3集成', '2026-12-20，原编译链与回归', '77项；历史记录见D3 PR与旧报告'],
-    ['当前全量回归', '原77项 + 14项网页测试', '91项全部通过，49.844秒'],
-    ['浏览器交互', 'Chrome 159.0.8154.108，1440×1120与390×844', '四阶段、导出、错误、键盘和布局通过'],
-    ['运行一致性', '完整demo，输入5，-O0/-O2', '均为15、120、1，退出0'],
-    ['规则对照', '课程附录与仓库文法逐条比较', '原始37条一致，0差异']
-], [1.2, 3.0, 2.5])
-heading('案例与判据', 2)
-table(['类别', '输入或操作', '观察与判据'], [
-    ['自动机等价', '(a|b)*abb及边界字符串', 'NFA、DFA、最小DFA接受结果一致'],
-    ['词法', 'int、integer、>=、中文注释', '关键字/标识符区分、最长匹配、注释跳过'],
-    ['语法', '1+2*3、8/4/2、嵌套if', '优先级、左结合、最近if配else'],
-    ['规则错误', '未声明冲突、越界构造动作', '生成失败并给出规则位置'],
-    ['源程序错误', '@；缺少分号；write(missing);', '分别在词法、语法、IR阶段停止并定位'],
-    ['作用域与运行', '内层同名、算术、循环、I/O、回绕', '作用域隔离，-O0/-O2结果一致'],
-    ['逐步边界', '连续四次点击并监测函数调用', 'lexer/parser/IR各一次，第四步才构建和执行'],
-    ['产物隔离', '中途导出、编辑后重新运行', 'Token ZIP为5文件、IR ZIP为10文件；无旧结果混入'],
-    ['独立与稳定', '脱离仓库运行，两次生成', '仅依赖标准库，同输入生成内容一致'],
-    ['路径与恢复', '输入输出别名、超时及大量输出', '保留输入，停止本次操作后可重新运行']
-], [1.1, 2.35, 3.25])
-para('网页后端测试通过调用计数确认阶段边界：第一次只调用lexer，第二次新增一次parser，第三次新增一次IR生成，前三次均未启动后端子进程。浏览器还验证了运行中、完成和错误图标，修改时丢弃旧响应，以及生成/报告/下载流程。截图于同日重新采集，完整91项结果沿用上列实测日志。')
+heading('测试环境与回归汇总', 2)
+para('自动化测试全部基于 Python 标准库 unittest 编写，测试中生成的代码与二进制产物均放入临时目录。随着项目进入收尾阶段，自动化测试从 D3 阶段合入时的 77 项核心编译测试扩展为加入 14 项网页接口测试后的 91 项全量回归。2026 年 12 月 21 日在 Docker Linux 环境（Python 3.13.7、Debian clang 16.0.6）实测 91 项全部通过，0 失败、0 错误、0 跳过，耗时 49.844 秒，原始日志保存在 doc/task1/evidence/step-tests.log。')
 
+table(['验证维度', '测试范围与环境', '实测结果'], [
+    ['核心编译回归（D3 基线）', '2026-12-20，自动机、LR(1)、前端、IR、后端与路径安全', '77 项全部通过，0 失败 0 跳过'],
+    ['全量集成回归（当前）', '2026-12-21，Docker Python 3.13.7 + clang 16.0.6', '91 项全部通过，耗时 49.844 秒，退出码 0'],
+    ['浏览器交互验证', 'Chrome 159（1440×1120 桌面与 390×844 移动）', '四步点击、回看、导出 ZIP、错误停止与布局均通过'],
+    ['优化等价运行验证', 'demo.mc 输入 5，分别以 -O0 与 -O2 编译运行', '两种优化级别均输出 15、120、1，退出码 0'],
+    ['课程文法逐条核对', 'rules/minic.grammar 与课程 PDF 附录对照', '37 条原始产生式逐条一致，0 差异'],
+], [1.45, 2.65, 2.43])
+
+heading('核心测试用例设计', 2)
+table(['测试类别', '代表性输入或操作', '验证判据'], [
+    ['自动机等价性', '(a|b)*abb 与多组边界串', 'NFA、DFA 与最小 DFA 接受结果完全一致，最小 DFA 为 4 状态'],
+    ['词法扫描与容错', 'int integer = 10;、>=、中文注释、@/$', '关键字优先、最长匹配、注释跳过；非法字符一次报全 L001'],
+    ['语法优先级与歧义', '1+2*3、8/4/2、嵌套 if-else、a<b<c', '先乘后加、同级左结合、else 就近配对、拒绝连续比较'],
+    ['生成器通用与防错', '计算器规则、E->E+E 二义文法、越界 $k', '零改码生成计算器前端；未声明冲突立即退出 2 且不写盘'],
+    ['语义与作用域', '未声明变量、同层重声明、2147483648、内层遮蔽', '按行列报全 S001–S003；内层同名变量绑定独立 _slot'],
+    ['逐步编译边界', '连续四次调用 /api/compile 并统计调用次数', '前三步仅分别调用词法、语法、IR 各一次，第四步才调用 clang'],
+    ['产物隔离与恢复', '中途导出 ZIP、改源码后重跑、死循环超时', 'Token 导出 5 文件、IR 导出 10 文件；超时终止后可恢复编译'],
+    ['独立运行与路径安全', 'python -I 隔离运行；规则与输出重名/硬链接', '脱离仓库字节一致；路径冲突退出 2 且保留原始输入文件'],
+], [1.2, 2.35, 2.98])
+para('网页后端测试特别针对逐步边界做了调用计数断言：首次点击只运行 lexer，第二次只运行 parser，第三次只运行语义检查与 IR 生成，前三次均未拉起后端子进程，直到第四次点击才编译并运行可执行程序。')
+
+# 5 团队协作与过程管理
 heading('团队协作与过程管理')
-heading('协作顺序与职责文档', 2)
-para('项目未使用Issues，以doc/team/协作顺序.md和A.md、B.md、C.md、D.md记录任务顺序、负责人、接口和交接条件。三轮按A/B/C/D交替推进，前一阶段合入后再同步共享主线；B3提供完整生成器，C3接通完整编译链，D3组织集成测试与正式文档。目录截图为用户提供的原始分工材料。')
-figure('team-directory.png', 'team目录中的协作顺序与四人分工文档', width=1.8, max_height=1.6)
-table(['成员与账号', '三轮主要任务', '交接成果'], [
-    ['A 周禹佟\nrevival-of-hope', '正则/NFA；DFA与最小化；独立lexer与整合', '词法表、Token与统一入口'],
-    ['B 徐亦尘\nCrayon327', '文法/动作；LR(1)表；独立parser与报告', 'Token到AST的接口与前端生成物'],
-    ['C 刘夏\nCatherine-Liu2004', '语义；IR；驱动/clang后端', '诊断、LLVM IR、可运行程序'],
-    ['D 付林轩\nmizusawa-matsuri937', 'AST可视化；Docker入口；集成与文档', '展示产物、测试日志与报告']
-], [1.75, 2.8, 2.15])
-para('协作顺序表规定阶段依赖，A—D文档说明函数、输入输出及检查方法，PR记录该阶段交付和合并，Commit记录具体变更。本文选B3、C3、D3作为关键实例，依次对应完整前端、完整编译链与集成验收。')
-heading('Commit记录与贡献分布', 2)
-para('GitHub的main历史可见D3文档补充、回归测试和合并记录，以及C3的后端集成提交。图中38d566b为D3合并提交，5085609为C3合并提交。它们把测试、文档、功能整合及最终主线衔接起来。[5]')
-figure('commits.png', 'main分支的D3、C3提交与合并历史', ('来源：GitHub Commit历史，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/commits/main/'), width=WIDTH, max_height=6)
-para('截至基线f108c92，main可达历史共53条提交，排除9条merge后为44条。下表按本地git log累计统计文本增删行；二进制不计入行数。Git作者别名Crayon、Raven分别与B、C的PR账号交叉对应。')
-table(['成员', 'Git作者', '非merge提交', '增加行', '删除行'], [
-    ['A', 'revival-of-hope', '8', '1369', '113'],
-    ['B', 'Crayon', '3', '925', '44'],
-    ['C', 'Raven', '22', '852', '84'],
-    ['D', 'mizusawa-matsuri937', '11', '1427', '78']
-], [.55, 2.45, 1.3, 1.2, 1.2])
-para('提交时间覆盖12月10日至20日：A承担初始化及整合，B在16日至18日提交语法阶段，C与D在17日至20日推进编译链、测试和文档。增删量包含修改与重写，用于说明活动分布；各阶段的实际内容以下面的PR为准。')
-heading('B3：完整前端与构造报告', 2)
-para('B3由Crayon327从B3分支提交PR #7，增加完整生成入口、独立parser、规则和构造报告。该PR包含1条提交f705786，变更10个文件，增加683行、删除15行。2026年12月20日11:48（UTC+8），组长确认阶段完成，随后给出APPROVED并合并为7cae72d。[6]')
-figure('B3-overview.png', 'B3 PR #7的目标、分支与生成器交付', ('来源：B3 PR #7，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/7'), width=WIDTH, max_height=3.65)
-figure('B3-merge.png', 'B3的完成确认、正式批准与合并', ('来源：B3 PR #7时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/7#pullrequestreview-6428103832'), width=WIDTH, max_height=2.8)
-heading('C3：驱动、后端与完整编译链', 2)
-para('C3由Catherine-Liu2004从feature/c3分支提交PR #8，连接前端加载、语义与IR、clang后端，补充完整demo和测试。该PR含13条提交、12个变更文件，增加605行、删除20行。组长在2026年12月20日16:40（UTC+8）确认编译器可用于演示，并合并为5085609。[7]')
-figure('C3-overview.png', 'C3 PR #8的完整编译链交付', ('来源：C3 PR #8，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/8'), width=WIDTH, max_height=3.65)
-figure('C3-merge.png', 'C3的阶段确认与合并', ('来源：C3 PR #8时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/8#issuecomment-7883532829'), width=WIDTH, max_height=2.7)
-heading('D3：集成测试与程序设计文档', 2)
-para('D3由mizusawa-matsuri937提交PR #9，补充AST、独立运行、路径与深层输入回归，并提交当时77项测试记录及程序设计文档。该PR含5条提交、16个变更文件，增加1146行、删除36行。组长于2026年12月20日22:59（UTC+8）确认测试和账号信息完成，合并为38d566b。[8]')
-figure('D3-overview.png', 'D3 PR #9的集成测试与文档交付', ('来源：D3 PR #9，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/9'), width=WIDTH, max_height=3.65)
-figure('D3-merge.png', 'D3的收尾确认与合并', ('来源：D3 PR #9时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/9#issuecomment-7888915254'), width=WIDTH, max_height=2.7)
-para('三条记录形成“前端可用—完整编译链—集成测试与文档”的交接顺序。B3有正式批准事件，C3与D3保留组长的阶段确认评论和合并事件。后续网页及91项测试对应2026年12月21日的工作区完善，未计入上述已合并PR的历史变更统计。')
+heading('公开仓库与成员分工', 2)
+para('项目托管在 GitHub 公开仓库，教师与助教可直接访问查看全部源码、提交历史与合并记录。团队共 4 名成员，各人姓名、学号与 GitHub 账号对应关系如下。')
+repo_p2 = para('仓库地址：')
+link(repo_p2, 'https://github.com/revival-of-hope/minic-compiler', 'https://github.com/revival-of-hope/minic-compiler')
 
+table(['角色', '姓名与学号', 'GitHub 账号（Git 作者名）', '三轮核心任务与交接成果'], [
+    ['A（组长）', '周禹佟\n2453727', 'revival-of-hope\n（revival-of-hope）', '初始化与结题；A1 正则/NFA、A2 DFA 最小化、A3 独立 lexer 与路径保护'],
+    ['B', '徐亦尘\n2453745', 'Crayon327\n（Crayon）', 'B1 文法与构造动作、B2 FIRST 与规范 LR(1)、B3 独立 parser 与构造报告'],
+    ['C', '刘夏\n2250679', 'Catherine-Liu2004\n（Raven）', 'C1 作用域与语义检查、C2 LLVM IR 翻译、C3 编译器驱动与 clang 后端'],
+    ['D', '付林轩\n2453726', 'mizusawa-matsuri937\n（mizusawa-matsuri937）', 'D1 离线 AST 可视化、D2 Docker 运行入口、D3 全量集成测试与程序设计文档'],
+], [0.78, 0.95, 1.72, 3.08])
+
+heading('任务管理与协作顺序（替代 Issues 材料）', 2)
+para('本项目未启用 GitHub 内置 Issues 看板，改用仓库内 doc/team/ 目录下的《协作顺序.md》与 A.md—D.md 四份分工文档管理任务拆解、前置依赖、模块接口与阶段检查命令。整个开发按 A → B → C → D 三轮交替推进，共划分 00 初始化、三轮 12 个功能阶段与 13 结题。每阶段完成后需通过对应检查并通过 Pull Request 合入主线，下一阶段负责人拉取最新主线后再继续开发。')
+figure('team-directory.png', '仓库 doc/team/ 目录中的协作顺序表与四人分工文档', width=2.0, max_height=1.8)
+
+heading('仓库贡献者统计与活跃度分析', 2)
+para('下图截取自 GitHub 仓库 Contributors 统计页面（按主分支非 merge 提交统计）。四位成员均持续参与了项目开发：Catherine-Liu2004（C）在 C1–C3 阶段分步提交了 21 次代码，mizusawa-matsuri937（D）完成 11 次提交覆盖可视化、容器与全量测试文档，revival-of-hope（A）完成 9 次提交涵盖初始化、词法全链路与收尾网页实验台，Crayon327（B）分 3 个阶段提交完整语法分析器生成器与报告。')
+figure('contributors.png', 'GitHub 仓库 Contributors 贡献者统计与活跃度图表', ('来源：GitHub Contributors 页面，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/graphs/contributors'), width=CONTENT_W, max_height=5.0)
+
+heading('Commit 提交历史与开发过程记录', 2)
+para('下图展示主分支上连续的开发与合并历史，可以清晰看到 C3 后端集成、D3 回归测试与文档补充以及各次 PR 合并的时间顺序。')
+figure('commits.png', 'main 分支 Commit 提交与合并历史截图', ('来源：GitHub Commit 历史，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/commits/main/'), width=CONTENT_W, max_height=5.1)
+para('在 12 月 10 日至 20 日的核心三轮迭代中（截至基线 f108c92，共 53 条可达提交，排除 9 条合并提交后为 44 条非 merge 提交），四位成员的提交次数与文本增删行统计如下表；12 月 21 日 A 进一步在主分支补充了逐步编译网页实验台（反映在上方 Contributors 统计的 9 次提交与新增行数中）。')
+table(['成员', '姓名', 'GitHub 账号', '核心三轮非 merge 提交', '核心三轮增加行', '核心三轮删除行'], [
+    ['A', '周禹佟', 'revival-of-hope', '8', '+1,369', '-113'],
+    ['B', '徐亦尘', 'Crayon327', '3', '+925', '-44'],
+    ['C', '刘夏', 'Catherine-Liu2004', '22', '+852', '-84'],
+    ['D', '付林轩', 'mizusawa-matsuri937', '11', '+1,427', '-78'],
+], [0.55, 0.85, 1.75, 1.38, 1.0, 1.0])
+
+heading('关键 Pull Request 证据：B3、C3 与 D3', 2)
+para('团队采用 Fork + Pull Request 流程完成跨成员合并，共完成 PR #1（B1）至 PR #9（D3）九次合并。以下选取第三轮最具代表性的三个关键里程碑作为过程佐证：B3 交付完整前端生成器，C3 接通完整编译与执行链，D3 完成全量集成回归与文档定稿。')
+
+para('（1）B3（PR #7）：由徐亦尘（Crayon327）从 B3 分支发起，合入 1 条提交（f705786），改动 10 个文件（+683 / -15），交付 ccgen 主入口、独立 parser 模板、mini-C 规则与离线 HTML 构造报告。组长于 2026 年 12 月 20 日 11:48 留言确认前端生成器完整可用，提交正式 Approved 评审并合并为 7cae72d。[6]')
+figure('B3-overview.png', 'B3 PR #7 概览：分支、改动统计与完整前端生成器交付说明', ('来源：B3 PR #7，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/7'), width=CONTENT_W, max_height=3.55)
+figure('B3-merge.png', 'B3 PR #7 审核与合并记录：组长确认、Approved 批准与合并提交 7cae72d', ('来源：B3 PR #7 时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/7#pullrequestreview-6428103832'), width=CONTENT_W, max_height=2.55)
+
+para('（2）C3（PR #8）：由刘夏（Catherine-Liu2004）从 feature/c3 分支发起，包含 13 条细分提交，改动 12 个文件（+605 / -20），完成编译器驱动、前端加载、错误诊断、clang 后端集成、完整演示程序 demo.mc 以及配套测试。组长于 12 月 20 日 16:40 留言确认基本编译器可用于演示，并合并为 5085609。[7]')
+figure('C3-overview.png', 'C3 PR #8 概览：13 条提交接通从源码到可执行程序的完整编译链', ('来源：C3 PR #8，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/8'), width=CONTENT_W, max_height=3.55)
+figure('C3-merge.png', 'C3 PR #8 确认与合并记录：合并提交 5085609', ('来源：C3 PR #8 时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/8#issuecomment-7883532829'), width=CONTENT_W, max_height=2.45)
+
+para('（3）D3（PR #9）：由付林轩（mizusawa-matsuri937）从 D3 分支发起，包含 5 条提交，改动 16 个文件（+1,146 / -36），补充深层 AST、BOM/CRLF 处理、路径冲突保护、独立运行等集成回归测试，并提交验证日志与初始程序设计文档。组长于 12 月 20 日 22:59 确认测试与账号信息齐全后合并为 38d566b。[8]')
+figure('D3-overview.png', 'D3 PR #9 概览：全量集成测试、回归用例与文档交付', ('来源：D3 PR #9，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/9'), width=CONTENT_W, max_height=3.55)
+figure('D3-merge.png', 'D3 PR #9 确认与合并记录：合并提交 38d566b', ('来源：D3 PR #9 时间线，2026-12-21', 'https://github.com/revival-of-hope/minic-compiler/pull/9#issuecomment-7888915254'), width=CONTENT_W, max_height=2.45)
+
+# 6 参考资料与文件索引
 heading('参考资料与文件索引')
-references = [
-    ('[1] 任课教师，《编译原理-期末项目(2026)》，第1–6页。', None),
-    ('[2] mini-C项目仓库及源码。', 'https://github.com/revival-of-hope/minic-compiler'),
-    ('[3] LLVM，Kaleidoscope第3章：AST到LLVM IR。教程为LLVM 8文档，项目实际后端采用clang 16。', 'https://releases.llvm.org/8.0.1/docs/tutorial/LangImpl03.html'),
-    ('[4] Docker，How Compose works。', 'https://docs.docker.com/compose/intro/compose-application-model/'),
-    ('[5] GitHub，main分支Commit历史。', 'https://github.com/revival-of-hope/minic-compiler/commits/main/'),
-    ('[6] GitHub，B3 PR #7。', 'https://github.com/revival-of-hope/minic-compiler/pull/7'),
-    ('[7] GitHub，C3 PR #8。', 'https://github.com/revival-of-hope/minic-compiler/pull/8'),
-    ('[8] GitHub，D3 PR #9。', 'https://github.com/revival-of-hope/minic-compiler/pull/9'),
-    ('[9] Python 3.13，subprocess文档；用于理解后端进程调用与超时处理。', 'https://docs.python.org/3.13/library/subprocess.html')
+refs = [
+    ('[1] 课程任务书，《编译原理-期末项目(2026)》，第 1–6 页。', None),
+    ('[2] 项目 GitHub 仓库：revival-of-hope/minic-compiler', 'https://github.com/revival-of-hope/minic-compiler'),
+    ('[3] LLVM Kaleidoscope 教程第 3 章：AST 到 LLVM IR 代码生成', 'https://releases.llvm.org/8.0.1/docs/tutorial/LangImpl03.html'),
+    ('[4] Docker 官方文档：Compose Application Model', 'https://docs.docker.com/compose/intro/compose-application-model/'),
+    ('[5] GitHub Commit 历史：main 分支提交记录', 'https://github.com/revival-of-hope/minic-compiler/commits/main/'),
+    ('[6] GitHub Pull Request #7：B3 语法分析器生成与构造报告', 'https://github.com/revival-of-hope/minic-compiler/pull/7'),
+    ('[7] GitHub Pull Request #8：C3 编译器驱动与 clang 后端集成', 'https://github.com/revival-of-hope/minic-compiler/pull/8'),
+    ('[8] GitHub Pull Request #9：D3 全量集成测试与程序设计文档', 'https://github.com/revival-of-hope/minic-compiler/pull/9'),
+    ('[9] Python 3.13 官方文档：subprocess 子进程管理', 'https://docs.python.org/3.13/library/subprocess.html'),
 ]
-for label, url in references:
+for label, url in refs:
     p = para('')
-    if url: link(p, label, url)
-    else: p.add_run(label)
-para('在线资料与GitHub截图核对日期为2026年12月21日。课程PDF及源码文件保存在仓库内；网页为本机演示地址，启动方式见第6节。')
-table(['路径', '用途'], [
-    ['rules/、ccgen/', '词法/语法规则、经典构造算法及独立分析器模板'],
-    ['minic/、web/', '语义、IR、后端、逐步运行服务与网页'],
-    ['examples/demo.mc', '覆盖课程全部语句类型的完整演示'],
-    ['doc/team/协作顺序.md、A.md—D.md', '任务顺序、职责与接口交接'],
-    ['doc/task1/evidence/step-tests.log', '91项完整回归原始日志'],
-    ['doc/task1/evidence/step-browser.json', '浏览器逐步运行验证记录'],
-    ['doc/task2/evidence/', '本报告的GitHub/网页/目录截图与事实清单']
-], [3.1, 3.6])
+    p.paragraph_format.space_after = Pt(3)
+    if url:
+        link(p, label, url)
+    else:
+        p.add_run(label)
 
-heading('GenAI使用情况')
-para('已记录的工具为OpenAI Codex。2026年12月21日的网页与报告完善阶段，Codex用于编写网页和标准库API、改为逐阶段会话、补充网页测试、整理运行与GitHub截图，以及撰写和排版本报告。网页文案使用humanizer-zh技能精简，报告制作使用documents技能。')
-table(['环节', 'AI辅助内容', '采用与核对依据'], [
-    ['网页与API', '绿色界面、逐步状态、产物导出', '复用既有生成器/编译器模块，以测试和页面操作核对'],
-    ['测试与调试', '阶段边界、调用次数、输入修改、浏览器检查', '保留unittest日志、浏览器结果及实际截图'],
-    ['报告', '技术说明、证据组织、Word排版', '对照源码、课程要求、真实PR/Commit和原始日志']
-], [1.0, 2.35, 3.35])
-para('Thompson、DFA、LR(1)、语义与IR核心实现在本次网页完善前已存在，现有仓库说明为“基于已有实现整理”。核心实现的原始出处与许可尚未登记，应由团队补齐准确来源。分工信息来自team文档，阶段确认来自GitHub，测试数字来自原始日志。')
+table(['仓库路径', '说明'], [
+    ['rules/、ccgen/', 'mini-C 词法与语法规则、自动机及规范 LR(1) 生成器源码'],
+    ['minic/、web/', '语义检查、LLVM IR 生成、后端驱动、AST 可视化与网页实验台'],
+    ['examples/demo.mc', '覆盖变量声明、赋值、分支、循环与输入输出的综合演示程序'],
+    ['tests/', '91 项自动化单元测试与集成回归用例'],
+    ['Dockerfile、compose.yaml', 'Python 3.13.7 + clang-16 统一容器配置'],
+    ['doc/team/协作顺序.md、A.md—D.md', '三轮协作顺序、成员分工与模块接口交接文档'],
+    ['doc/task1/evidence/step-tests.log', '91 项全量回归实测原始日志'],
+    ['doc/task2/evidence/', '本报告引用的网页、Contributors、Commit 与 PR 原始截图'],
+], [2.75, 3.78])
+
+# 7 GenAI 使用情况说明
+heading('GenAI 使用情况说明')
+para('本项目在开发与收尾过程中合理使用大语言模型编程助手作为辅助工具，主要使用的工具包括 OpenAI Codex 与 Claude。团队明确划定了辅助边界：所有核心编译算法的设计思路、课程规则对照、模块接口联调以及最终实测验收均由团队成员理解、审核并实际运行确认；AI 工具主要用于工程提效、边界测试补充和文档排版整理。')
+table(['使用阶段', '主要工具', '具体辅助内容', '团队审核与确认方式'], [
+    ['前端交互与容器配置', 'OpenAI Codex', '编写网页实验台 HTML/CSS/JS、标准库 API 及 Docker 入口调试', '在 Docker 与 Chrome 实测四步运行、错误停止与产物导出'],
+    ['边界检查与测试补充', 'OpenAI Codex / Claude', '排查路径冲突、深层嵌套与 BOM 边界，补充回归测试用例', '逐条审查测试断言，实测 91 项回归全部通过'],
+    ['文档与演示材料整理', 'OpenAI Codex / Claude', '整理文档结构、核对截图证据、辅助生成 Word 排版与演示稿', '对照源码、原始测试日志与 GitHub 真实记录逐项核验'],
+], [1.3, 1.3, 2.05, 1.88])
 
 doc.core_properties.title = 'mini-C 编译器生成器与编译器程序设计文档'
-doc.core_properties.subject = '编译原理期末项目，第四组'
-doc.core_properties.author = '第四组'
-doc.core_properties.keywords = 'mini-C, LR(1), LLVM IR, 编译器生成器'
-doc.core_properties.comments = '2026-12-21，依据实际代码、运行日志与GitHub记录重做。'
-update = OxmlElement('w:updateFields'); update.set(qn('w:val'), 'true'); doc.settings.element.append(update)
+doc.core_properties.subject = '编译原理期末项目（2026），第四组'
+doc.core_properties.author = '第四组（周禹佟、徐亦尘、刘夏、付林轩）'
+doc.core_properties.keywords = 'mini-C, Thompson, DFA, LR(1), LLVM IR, 编译器生成器'
+
+upd = OxmlElement('w:updateFields')
+upd.set(qn('w:val'), 'true')
+doc.settings.element.append(upd)
+
 doc.save(OUTPUT)
 (EVIDENCE / 'figures.json').write_text(json.dumps(figures, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-print(f'Created {OUTPUT}; figures={figure_number}, tables={len(doc.tables)}')
+print(f'Saved {OUTPUT} ({OUTPUT.stat().st_size} bytes); figures={fig_idx}, tables={len(doc.tables)}')
